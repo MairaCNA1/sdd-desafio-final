@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.0 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-06
+**Versão:** 1.1 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-06
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui cita linguagem, biblioteca, classe, função ou estrutura de pastas.
@@ -65,7 +65,7 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 | `itens[].valor_aprovado` | Valor reembolsável do item |
 | `itens[].status` | `aprovado`, `aprovado_parcial`, `recusado` ou `ignorado` |
 | `itens[].motivo` | Sempre presente: `codigo`, `mensagem` e `regra` |
-| `itens[].detalhes` | Quando aplicável: `limite_aplicado`, `dia_de_viagem`, `diarias_consideradas` |
+| `itens[].detalhes` | Quando aplicável. Alimentação e transporte: `limite_aplicado` (o limite do dia: 60,00 ou 80,00, e 90,00 ou 120,00 em dia de viagem) e `dia_de_viagem`. Hospedagem: `limite_aplicado` (o teto, N × 250,00) e `diarias_consideradas` (o N) |
 
 **Status:**
 - `aprovado`: o aprovado é igual ao considerado (inclusive 0,00 para valor zero).
@@ -120,12 +120,12 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 
 **Regra:**
 - **Erros estruturais** abortam tudo: arquivo ilegível ou malformado; `periodo` ausente; `competencia` fora do formato `AAAA-MM`; `inicio` ou `fim` ausentes ou inválidos; `inicio` posterior a `fim`; o mês de `inicio` ou o de `fim` diferente de `competencia`; `despesas` ausente. Uma lista vazia é válida e gera total 0,00, sem itens.
-- **Erros de item** recusam só o item (`DADO_INVALIDO`) e os demais seguem: `id`, `data`, `categoria` ou `valor` ausente; `valor` não numérico; `data` inválida.
+- **Erros de item** recusam só o item (`DADO_INVALIDO`) e os demais seguem: `id`, `data`, `categoria` ou `valor` ausente; `valor` não numérico; `data` inválida; `tem_nota_fiscal` que não seja verdadeiro ou falso; `fornecedor` ou `descricao` que não sejam texto.
 - Um item `DADO_INVALIDO` não entra em nenhum cálculo (limites, duplicata, viagem).
 - No item inválido, `id`, `categoria`, `valor_lancado` e `valor_considerado` ausentes ou inválidos saem nulos. A categoria, quando existe, sai normalizada. O colaborador ausente, ou sem `id`, gera `colaborador_id` nulo, e o cálculo segue normalmente.
 
 **Origem:** decisão AMB-015 (a política não trata entrada inválida).
-**Aceite:** um item sem `valor` é recusado e os outros são calculados. `competencia` "2026-08" com período de julho aborta. `despesas` vazia gera total 0,00. Dois itens sem `id` na mesma entrada continuam distinguíveis pela `posicao`. Um item com `valor` "abc" sai com `valor_lancado` e `valor_considerado` nulos.
+**Aceite:** um item sem `valor` é recusado e os outros são calculados. `competencia` "2026-08" com período de julho aborta. `despesas` vazia gera total 0,00. Dois itens sem `id` na mesma entrada continuam distinguíveis pela `posicao`. Um item com `valor` "abc" sai com `valor_lancado` e `valor_considerado` nulos. Um item com `tem_nota_fiscal` igual a "sim" é recusado com `DADO_INVALIDO`, e os demais seguem.
 
 ### RN-002 — Arredondamento na entrada
 
@@ -180,7 +180,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 **Regra:** o limite base é 60,00 para alimentação e 80,00 para transporte, por categoria e por dia. Em dia de viagem, os limites são 90,00 e 120,00. Os itens elegíveis do dia consomem o saldo na ordem da entrada. Cada item recebe `min(valor considerado, saldo)`, e o saldo diminui do valor aprovado.
 - Aprovado igual ao considerado: `aprovado`, `DENTRO_DO_LIMITE`.
 - Aprovado menor que o considerado e maior que 0: `aprovado_parcial`, `LIMITE_DIARIO`.
-- Aprovado 0 por falta de saldo: `recusado`, `LIMITE_DIARIO_ESGOTADO`.
+- Valor considerado maior que 0 e aprovado 0 por falta de saldo: `recusado`, `LIMITE_DIARIO_ESGOTADO`.
+- Valor considerado 0,00 é sempre `aprovado`, `DENTRO_DO_LIMITE`, mesmo com o saldo esgotado.
 - Valor igual ao saldo é pago por inteiro.
 
 **Origem:** política do RH, itens 1, 2, 4 e 6; decisões AMB-001, AMB-002 e AMB-009.
@@ -191,6 +192,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 - d-011 (dia de viagem, limite 90): 33,33.
 - d-006: 54,90.
 - d-012: 47,20.
+- Um item de 0,00 depois de o saldo do dia esgotar: `aprovado` com 0,00.
 
 ### RN-011 — Hospedagem
 
@@ -209,7 +211,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 ### RN-012 — Total
 
 **Regra:** `total_reembolsavel` é a soma dos `valor_aprovado`, com 2 casas.
-**Origem:** decisão AMB-014.
+**Origem:** decisão AMB-014 (total).
 **Aceite:** o total do exemplo oficial é 815,43.
 
 ### RN-013 — Dia da semana e plantão
@@ -275,6 +277,10 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | `competencia` divergente | Aborta | RN-001 |
 | `despesas` vazia | Resultado válido, total 0,00 | RN-001, RN-012 |
 | Valor zero | Despesa comum, `aprovado` com 0,00 | RN-002, RN-010 |
+| Valor zero depois de o saldo do dia esgotar | `aprovado` com 0,00, `DENTRO_DO_LIMITE` | RN-010 |
+| Item fora do período e sem nota (acima de 100,00) | Recusado com `FORA_DO_PERIODO`, o motivo da regra de menor número | RN-006, RN-007, Seção 8 |
+| Alimentação no mesmo dia: 150,00 sem nota e depois 50,00 | O primeiro é `SEM_NOTA_FISCAL`. O segundo é pago por inteiro (50,00), porque o recusado não consome limite | RN-007, RN-010, Seção 8 |
+| `tem_nota_fiscal` que não seja verdadeiro ou falso, ou `fornecedor`/`descricao` que não sejam texto | `DADO_INVALIDO` só no item | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 

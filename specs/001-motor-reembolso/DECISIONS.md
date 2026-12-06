@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-004 — Correções da auditoria de consistência da spec · 2026-12-06
+
+**Gatilho:** a auditoria de consistência da spec v1.0 (cadeia RN → origem → aceite, AMB → regra e valores do exemplo oficial), pedida antes de elaborar o `plan.md`. Ela encontrou cinco problemas (P1 a P5). A auditoria foi feita pelo mesmo agente que escreveu a spec, então a revisão independente do Codex continua pendente.
+
+**O que mudou na spec** (versão 1.0 → 1.1):
+- **P1:** a seção 7 ganhou dois casos de aceite que o exemplo oficial não exercita: item que falha em duas regras recebe o motivo da de menor número (`FORA_DO_PERIODO` antes de `SEM_NOTA_FISCAL`), e item recusado não consome limite (150,00 sem nota seguido de 50,00 paga 50,00).
+- **P2:** na RN-010, `LIMITE_DIARIO_ESGOTADO` vale só para valor considerado maior que 0. Valor considerado 0,00 é sempre `aprovado`, `DENTRO_DO_LIMITE`. Isso resolve a contradição entre as duas regras da RN-010.
+- **P3:** na seção 4, `detalhes` passou a ser definido por categoria. Alimentação e transporte: `limite_aplicado` (limite do dia) e `dia_de_viagem`. Hospedagem: `limite_aplicado` (o teto, N × 250,00) e `diarias_consideradas` (o N).
+- **P4:** a origem da RN-012 passou a ser "decisão AMB-014 (total)".
+- **P5 (decisão do usuário):** `tem_nota_fiscal` que não seja verdadeiro ou falso, e `fornecedor` ou `descricao` que não sejam texto, tornam o item `DADO_INVALIDO` (RN-001).
+
+**Por quê:** eliminar uma contradição interna da spec, dar a duas regras já escritas um caso de aceite com números, e fechar uma lacuna de validação de entrada. Os resultados esperados dos testes precisam vir da spec.
+
+**O que isso invalidou:** nada. Não havia código, testes nem tasks. O resultado do exemplo oficial (total 815,43) não mudou.
+
+**Tasks afetadas:** nenhuma. `tasks.md` ainda é esqueleto.
+
+**Custo:** dois arquivos tocados (`spec.md` e `DECISIONS.md`) e uma rodada de aprovação (P1 a P5).
+
+---
+
 ## D-003 — Fechamento das lacunas da primeira proposta de spec · 2026-12-06
 
 **Gatilho:** a primeira proposta de `spec.md` incluiu oito decisões que o agente preencheu sem aprovação do usuário. O usuário as identificou na revisão e as decidiu em três grupos (dados da entrada, hospedagem e viagem, comparações/motivo/escopo) e numa rodada final de quatro pontos de contrato.
