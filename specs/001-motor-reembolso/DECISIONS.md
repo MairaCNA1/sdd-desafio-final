@@ -10,33 +10,58 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
-## D-002 — <título curto> · `<data>`
+## D-003 — Fechamento das lacunas da primeira proposta de spec · 2026-12-06
 
-**Gatilho:** <o que provocou: envelope lacrado / erro descoberto na implementação /
-ambiguidade que só apareceu ao testar / o Claude apontou uma contradição>
+**Gatilho:** a primeira proposta de `spec.md` incluiu oito decisões que o agente preencheu sem aprovação do usuário. O usuário as identificou na revisão e as decidiu em três grupos (dados da entrada, hospedagem e viagem, comparações/motivo/escopo) e numa rodada final de quatro pontos de contrato.
 
-**O que mudou na spec:** <de → para, citando o ID da regra>
+**O que mudou na spec:**
+- Campos obrigatórios: `id`, `data`, `categoria` e `valor`. `fornecedor` opcional, e a despesa sem fornecedor nunca é duplicata.
+- Competência divergente definida pelo mês de `inicio` e de `fim`. Lista vazia válida. Valor zero é despesa comum.
+- Leitura das diárias só em algarismos, e vale somente a primeira ocorrência (0 resulta em N = 1). Cada hospedagem tem teto próprio.
+- Cobertura de viagem: hospedagem `DADO_INVALIDO` e estorno de hospedagem não contam. Hospedagem recusada, inclusive `FORA_DO_PERIODO`, conta.
+- Fornecedor comparado sem diferenciar maiúsculas. Categoria sem normalização de acentos.
+- `motivo` obrigatório em todos os itens, com o código `DENTRO_DO_LIMITE`.
+- `colaborador_id` nulo quando o colaborador ou o `id` está ausente. Campo `posicao` em todo item. Campos inválidos saem nulos nos itens `DADO_INVALIDO`.
+- Quatro itens de escopo negativo mantidos.
 
-**Por quê:**
+Afeta RN-001, RN-003, RN-008, RN-009, RN-011, AMB-004, AMB-009, AMB-010, AMB-014 e AMB-015.
 
-**O que isso invalidou:** <requisitos, decisões técnicas, testes que caíram>
+**Por quê:** evitar requisito inventado pelo agente. Uma decisão provisória na spec é regra de negócio que ninguém aprovou.
 
-**Tasks afetadas:** <as que precisaram ser refeitas + as novas criadas>
+**O que isso invalidou:** só o texto da primeira proposta. Ainda não havia spec gravada, código, testes nem tasks. O formato de saída aprovado na A14 ganhou o campo `posicao` e os valores nulos.
 
-**Custo:** <quantos arquivos tocados, quanto tempo>
+**Tasks afetadas:** nenhuma. `tasks.md` ainda é esqueleto.
+
+**Custo:** 13 escolhas nos três grupos e 5 na rodada final de contrato, na mesma sessão.
 
 ---
 
-## D-001 — <título curto> · `<data>`
+## D-002 — Refinamento da A4: duplicata entre despesas elegíveis · 2026-12-06
 
-**Gatilho:**
+**Gatilho:** ao decidir a ordem das regras (A13), percebi que "a primeira ocorrência é mantida" recusaria a cópia que tem nota fiscal só porque a primeira, sem nota, foi recusada.
 
-**O que mudou na spec:**
+**O que mudou na spec:** AMB-004 e RN-008 deixaram de dizer "primeira ocorrência mantida" e passaram a dizer "primeira ocorrência **elegível** mantida". A comparação é feita só entre despesas que passaram nas RN-003 a RN-007.
 
-**Por quê:**
+**Por quê:** recusar uma cópia com nota por causa de uma cópia anterior sem nota não tem apoio no texto do RH.
 
-**O que isso invalidou:**
+**O que isso invalidou:** só a leitura inicial da A4. Ainda não havia código, testes nem tasks.
 
-**Tasks afetadas:**
+**Tasks afetadas:** nenhuma. `tasks.md` ainda é esqueleto.
 
-**Custo:**
+**Custo:** uma decisão, na mesma sessão.
+
+---
+
+## D-001 — Decisões iniciais da política (A1 a A15) · 2026-12-06
+
+**Gatilho:** a Fase 0 identificou as ambiguidades da política, e elas foram decididas uma a uma pelo usuário nas sessões `docs/sessions/03-decisoes-politica.md` e `docs/sessions/04-decisoes-finais.md`.
+
+**O que mudou na spec:** a `spec.md` era esqueleto e passa à v1.0, com RN-001 a RN-013 e AMB-001 a AMB-015.
+
+**Por quê:** a política tem ambiguidades de unidade de aplicação, fronteira e dado ausente, e a spec é onde elas são resolvidas.
+
+**O que isso invalidou:** nada. Não havia código, testes nem decisões anteriores.
+
+**Tasks afetadas:** nenhuma ainda. As tasks serão criadas depois da aprovação da spec e do plano.
+
+**Custo:** 15 decisões em duas sessões.
