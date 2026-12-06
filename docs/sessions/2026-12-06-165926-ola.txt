@@ -1,0 +1,22 @@
+
+> Ola
+
+∷ API Error: Connection refused — a firewall or proxy may be blocking it
+  (ECONNREFUSED)
+
+> ola
+
+● Olá! Como posso ajudar você hoje?
+
+> Confie nessa pasta C:\LATAM\Anthropic Academy\Desafio Sdd Final e apenas leia
+  o documento que está nela. só analise não precisa de resumo apenas aguarde
+  as minhas proximas instruções.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Li o documento (Plano_Reinicio_SDD_Treinamento_NTT_DATA_2026.docx). Aguardo
+  suas próximas instruções.
+
+> Sessão de teste iniciada
+
+● Recebido. Estou pronto e aguardando suas instruções.
