@@ -16,7 +16,8 @@ public final class Motor {
     /** O motor com as etapas da política, na ordem da seção 8. */
     public Motor() {
         this(List.of(
-                new EtapaEstorno()));
+                new EtapaEstorno(),
+                new EtapaCategoria()));
     }
 
     /** O motor com etapas escolhidas, para os testes da ordem do pipeline. */
