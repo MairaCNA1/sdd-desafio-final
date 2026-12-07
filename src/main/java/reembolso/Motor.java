@@ -17,7 +17,8 @@ public final class Motor {
     public Motor() {
         this(List.of(
                 new EtapaEstorno(),
-                new EtapaCategoria()));
+                new EtapaCategoria(),
+                new EtapaPeriodo()));
     }
 
     /** O motor com etapas escolhidas, para os testes da ordem do pipeline. */
