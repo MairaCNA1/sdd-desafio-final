@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; próxima: T-002)
+**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; próxima: T-003)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -30,11 +30,11 @@
   - **Aceite:** `mvn test` compila com Java 21 e passa o teste `infra_pacote_carrega`. `mvn package` gera `target/reembolso.jar`, e `java -jar target/reembolso.jar --help` termina com código 0 e lista o subcomando `calcular`.
   - **Commit:** `7d91230`
 
-- [ ] **T-002** — Política v3, leitura decimal exata e arredondamento
+- [x] **T-002** — Política v3, leitura decimal exata e arredondamento
   - **Atende:** RN-002, AMB-008
   - **Depende de:** T-001
   - **Aceite:** `rn002_arredonda_33_333_para_33_33`, `rn002_arredonda_10_005_para_10_01`, `rn002_arredonda_100_004_para_100_00`, `rn002_leitura_preserva_casas_decimais_da_entrada`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `27913be`
 
 - [ ] **T-003** — Validação estrutural da entrada
   - **Atende:** RN-001 (erros estruturais), AMB-015, AMB-007 (competência divergente)
