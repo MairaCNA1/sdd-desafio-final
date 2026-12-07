@@ -103,6 +103,25 @@ public final class ValidadorEntrada {
         }
     }
 
+    /**
+     * Lê o {@code colaborador_id} da entrada (spec, seção 4 e RN-001). O
+     * colaborador só informa; nada aqui aborta. Devolve nulo quando
+     * {@code colaborador} está ausente ou não é um objeto, ou quando o
+     * {@code id} dele está ausente ou não é texto. Um {@code id} em texto vazio
+     * é copiado como está.
+     */
+    public static String lerColaboradorId(JsonNode raiz) {
+        if (raiz == null || !raiz.isObject()) {
+            return null;
+        }
+        JsonNode colaborador = raiz.get("colaborador");
+        if (colaborador == null || !colaborador.isObject()) {
+            return null;
+        }
+        JsonNode id = colaborador.get("id");
+        return id != null && id.isTextual() ? id.textValue() : null;
+    }
+
     // ---- Erros de item (T-004) ----
 
     /**
