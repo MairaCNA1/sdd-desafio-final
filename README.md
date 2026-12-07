@@ -1,101 +1,132 @@
-# Desafio Prático — Spec Driven Development
+# Motor de Cálculo de Reembolso
 
-Aula bônus de SDD, fechando a trilha:
+CLI que lê um JSON de despesas corporativas de um colaborador e grava um JSON com a
+decisão sobre cada despesa (aprovada, aprovada em parte, recusada ou ignorada), o
+motivo de cada decisão e o total reembolsável.
 
-`AI Fluency` → `Claude 101` → `Claude Code 101` → `Building with the Claude API` → `Claude Code in Action` → `Módulo SDD` → **Desafio**
+Projeto do Desafio de Spec Driven Development. As regras de negócio **não** estão
+neste arquivo: elas vivem na spec (veja [Documentação](#documentação)).
 
-**Individual · 2 dias · Claude Code**
+## Requisitos
 
----
+- **Java 21** (JDK). O projeto compila com `maven.compiler.release` = 21.
+- **Maven 3.9** ou superior.
+- Internet na primeira compilação, para o Maven baixar as dependências (JUnit e Jackson).
 
-## Comece por aqui
-
-1. **[`DESAFIO.md`](DESAFIO.md)** — o enunciado. Leia inteiro antes de escrever qualquer coisa.
-2. **[`RUBRICA.md`](RUBRICA.md)** — como você é avaliado. É pública de propósito; leia antes de começar.
-3. **[`exemplos/despesas-exemplo.json`](exemplos/despesas-exemplo.json)** — a entrada de referência. Não é decoração: percorra item por item antes de escrever a spec.
-4. **[`FAQ.md`](FAQ.md)** — travou? Comece por aqui. **O instrutor está fora durante o desafio**, então o FAQ é o canal de suporte.
-
----
-
-## Como participar
-
-**1. Faça um fork deste repositório.** Ele precisa ser público, ou você não conseguirá compartilhar depois.
-
-**2. Clone o seu fork e prepare a estrutura de trabalho:**
+Confira as versões antes de compilar:
 
 ```bash
-git clone https://github.com/<seu-usuario>/sdd-desafio.git
-cd sdd-desafio
-cp template/CLAUDE.md .
-cp -r template/specs .
-cp -r template/docs .
-git add -A && git commit -m "chore: estrutura inicial a partir do template"
+mvn -v
 ```
 
-<details>
-<summary>PowerShell</summary>
+A linha `Java version` deve mostrar `21.x`. Se mostrar outra versão, aponte o terminal
+para o JDK 21 e confira de novo (o `JAVA_HOME` global da máquina pode apontar para
+outro JDK).
+
+PowerShell:
 
 ```powershell
-git clone https://github.com/<seu-usuario>/sdd-desafio.git
-cd sdd-desafio
-Copy-Item template\CLAUDE.md .
-Copy-Item template\specs . -Recurse
-Copy-Item template\docs . -Recurse
-git add -A; git commit -m "chore: estrutura inicial a partir do template"
-```
-</details>
-
-Os arquivos em `template/` são esqueletos com as perguntas que cada documento precisa responder. Deixe a pasta `template/` onde está — ela serve de referência.
-
-**3. Trabalhe no seu fork**, seguindo as três regras do jogo descritas no [`DESAFIO.md`](DESAFIO.md):
-
-- Nenhum commit sem task
-- Explicação no chat que não está na spec é bug de spec
-- Interações exportadas (`/export`) e commitadas em `docs/sessions/`
-
-**4. No Dia 2, às 10h**, você recebe uma mudança de requisito pelo canal da turma. Ela é obrigatória e vale 20 pontos. Chegue nesse momento com o sistema base funcionando e testado.
-
-> Durante os dois dias o instrutor está de férias e não responde mensagens. Dúvida de processo: [`FAQ.md`](FAQ.md). Dúvida sobre o que a política do RH significa não tem resposta — decidir isso é o exercício.
-
-**5. Entregue** enviando o link do seu fork no formulário. Prazo: **Dia 2, 18h**.
-
----
-
-## O que o seu fork precisa conter ao final
-
-```
-seu-fork/
-├── CLAUDE.md                     # convenções do projeto para o agente
-├── README.md                     # como rodar e como testar o SEU projeto
-├── specs/
-│   └── 001-motor-reembolso/
-│       ├── spec.md               # o QUÊ e o PORQUÊ
-│       ├── plan.md               # o COMO
-│       ├── tasks.md              # T-001..T-0NN, com critério de aceite
-│       └── DECISIONS.md          # log de mudanças de spec
-├── src/
-├── tests/
-└── docs/
-    ├── sessions/                 # exports das suas conversas com o Claude
-    └── RELATORIO.md              # o relatório final
+$env:JAVA_HOME = "C:\caminho\do\jdk-21"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+mvn -v
 ```
 
-Sobre o `README.md`: substitua este arquivo pelo README do **seu** projeto — como rodar, como testar, o que você construiu. Um README que não permite rodar o projeto custa pontos.
+Bash:
 
----
+```bash
+export JAVA_HOME=/caminho/do/jdk-21
+export PATH="$JAVA_HOME/bin:$PATH"
+mvn -v
+```
 
-## Antes de começar, confirme que o `/export` funciona
+## Compilar e testar
 
-Abra o Claude Code, troque duas mensagens, rode `/export` e confirme que o arquivo foi gerado.
+Compila, roda todos os testes e gera o jar executável `target/reembolso.jar`:
 
-Faça isso **agora**, não no Dia 2. Sem `docs/sessions/`, o critério de relatório vale zero — e já aconteceu de gente que fez tudo certo descobrir no último dia que não tinha registro nenhum do trabalho.
+```bash
+mvn package
+```
 
-Exporte ao final de **cada** sessão, nomeando `docs/sessions/01-descricao-curta.md`, `02-...`, e assim por diante.
+Só os testes:
 
----
+```bash
+mvn test
+```
 
-## O resumo em um parágrafo
+## Rodar
 
-Você vai receber uma política de reembolso escrita por um RH, com a redação ruim que uma política de RH real tem. Ela é ambígua em vários pontos, e você não tem acesso a ninguém para tirar dúvida. O trabalho não é implementar — é **especificar**: encontrar cada ambiguidade, decidir explicitamente, justificar e registrar. O produto funcionando vale **10 dos 100 pontos**. Os outros 90 estão na spec, na rastreabilidade `spec → tasks → commits → testes`, na resposta à mudança de requisito do Dia 2 e no relatório.
+```bash
+java -jar target/reembolso.jar calcular --input exemplos/despesas-exemplo.json --output resultado.json
+```
 
-Isso é deliberado. Um projeto que roda perfeitamente com spec fraca tira nota baixa; um projeto com bug conhecido, spec impecável e trilha limpa tira nota alta.
+O comando lê o arquivo de `--input`, calcula e grava o resultado em `--output`.
+Os argumentos podem vir em qualquer ordem. Ajuda:
+
+```bash
+java -jar target/reembolso.jar --help
+```
+
+### Exemplo oficial
+
+Com `exemplos/despesas-exemplo.json`, o resultado tem 14 itens e
+`"total_reembolsavel": 815.43`. Início do arquivo gravado:
+
+```json
+{
+  "colaborador_id": "c-0417",
+  "competencia": "2026-07",
+  "total_reembolsavel": 815.43,
+  "itens": [
+    {
+      "posicao": 1,
+      "id": "d-001",
+      "categoria": "alimentacao",
+      "valor_lancado": 72.50,
+      "valor_considerado": 72.50,
+      "valor_aprovado": 60.00,
+      "status": "aprovado_parcial",
+```
+
+Cada item traz `status`, `valor_aprovado` e um `motivo` com `codigo`, `regra` e
+`mensagem`. O formato completo da entrada e da saída está na seção 4 da spec.
+
+## Códigos de saída
+
+| Código | Quando |
+|---|---|
+| 0 | Resultado gravado. |
+| 1 | Erro na entrada: erro estrutural (por exemplo, `periodo` ausente ou `competencia` divergente das datas), JSON malformado, arquivo vazio, inexistente ou que não é UTF-8, ou falha ao gravar. A mensagem vai para `stderr` e o arquivo de saída **não é criado nem alterado**. |
+| 2 | Uso inválido da linha de comando (argumento faltando, repetido ou desconhecido). |
+
+Erro em uma despesa isolada (por exemplo, sem `id` ou com `valor` que não é número)
+**não** é erro de execução: só aquele item sai como `recusado` com o código
+`DADO_INVALIDO`, e os demais são calculados.
+
+## Codificação
+
+Toda leitura e gravação de arquivo é em UTF-8, qualquer que seja a codificação padrão
+do sistema (no Windows, costuma ser Cp1252).
+
+## Documentação
+
+| Arquivo | O que define |
+|---|---|
+| [`specs/001-motor-reembolso/spec.md`](specs/001-motor-reembolso/spec.md) | **O quê**: regras de negócio, entrada e saída, ordem das regras, critérios de aceite. É a fonte da verdade. |
+| [`specs/001-motor-reembolso/plan.md`](specs/001-motor-reembolso/plan.md) | **Como**: arquitetura e decisões técnicas. |
+| [`specs/001-motor-reembolso/tasks.md`](specs/001-motor-reembolso/tasks.md) | **Em que ordem**: tasks, hashes dos commits e a tabela de cobertura (regra → testes). |
+| [`specs/001-motor-reembolso/DECISIONS.md`](specs/001-motor-reembolso/DECISIONS.md) | Registro de cada mudança de interpretação, escopo ou contrato. |
+| [`CLAUDE.md`](CLAUDE.md) | Convenções de trabalho do projeto. |
+| [`docs/sessions/`](docs/sessions/) | Sessões exportadas do Claude Code, em ordem. |
+| [`docs/RELATORIO.md`](docs/RELATORIO.md) | Relatório do desafio. |
+| [`DESAFIO.md`](DESAFIO.md), [`RUBRICA.md`](RUBRICA.md), [`FAQ.md`](FAQ.md) | Enunciado, rubrica e perguntas frequentes do desafio. |
+
+## Estrutura do código
+
+```
+src/main/java/reembolso/   código (pacote único)
+src/test/java/reembolso/   testes JUnit 5, nomeados pela regra (por exemplo rn007_...)
+exemplos/                  entrada de referência do desafio
+```
+
+`Main` é a única classe que lê e grava arquivos. O núcleo (`Motor` e as etapas) recebe
+os dados já lidos e devolve o resultado, sem tocar arquivos.
