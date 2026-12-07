@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; próxima: T-016)
+**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; próxima: T-017)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -116,11 +116,11 @@
   - **Aceite:** `rn011_d010_480_com_2_diarias_pago_inteiro`, `rn011_duas_diarias_por_extenso_paga_250`, `rn011_3_diarias_por_800_paga_750`, `rn011_duas_hospedagens_no_mesmo_dia_tem_teto_proprio`, `rn011_hospedagem_em_viagem_nao_amplia_o_teto`, `rn011_numero_enorme_de_diarias_paga_o_valor_integral`, `rn011_detalhes_trazem_teto_e_diarias_no_pago_inteiro_e_no_parcial` (D-008).
   - **Commit:** `c4828fb`
 
-- [ ] **T-016** — Total reembolsável
+- [x] **T-016** — Total reembolsável
   - **Atende:** RN-012, AMB-014
   - **Depende de:** T-006, T-014, T-015
   - **Aceite:** `rn012_total_soma_so_valores_aprovados`, `rn012_total_de_lista_vazia_e_zero`, `rn012_total_com_duas_casas`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `ed7bfdc`
 
 ## Fase 3 — Casos de borda e integração
 
