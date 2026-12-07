@@ -19,16 +19,27 @@ public final class LeitorJson {
 
     private static final ObjectMapper MAPEADOR = new ObjectMapper()
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            // Texto sobrando depois do JSON (por exemplo "{} lixo") também é malformado.
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .configure(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES, false);
 
     private LeitorJson() {
     }
 
     /**
-     * @throws JsonProcessingException se o texto não for um JSON bem formado.
-     *     A tradução para erro estrutural da RN-001 é feita na T-003.
+     * @throws ErroEstrutural se o texto estiver vazio ou não for um JSON bem
+     *     formado (RN-001: arquivo ilegível ou malformado).
      */
-    public static JsonNode ler(String json) throws JsonProcessingException {
-        return MAPEADOR.readTree(json);
+    public static JsonNode ler(String json) {
+        JsonNode raiz;
+        try {
+            raiz = MAPEADOR.readTree(json);
+        } catch (JsonProcessingException e) {
+            throw new ErroEstrutural("Arquivo malformado: " + e.getOriginalMessage(), e);
+        }
+        if (raiz == null || raiz.isMissingNode()) {
+            throw new ErroEstrutural("Arquivo vazio: não há JSON para ler");
+        }
+        return raiz;
     }
 }
