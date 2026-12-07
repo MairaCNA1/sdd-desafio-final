@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.BigIntegerNode;
 import com.fasterxml.jackson.databind.node.DecimalNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -111,7 +112,7 @@ public final class SerializadorResultado {
             }
             case Detalhes.LimiteHospedagem h -> {
                 no.set("limite_aplicado", dinheiro(h.limiteAplicado()));
-                no.put("diarias_consideradas", h.diariasConsideradas());
+                no.set("diarias_consideradas", BigIntegerNode.valueOf(h.diariasConsideradas()));
             }
         }
         return no;

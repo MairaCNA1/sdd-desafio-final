@@ -249,7 +249,7 @@ class SaidaResultadoTest {
                         new Detalhes.LimiteDiario(bd("90.00"), true)),
                 new ItemResultado(3, "d-010", "hospedagem", bd("480.00"), bd("480.00"), bd("480.00"),
                         Status.APROVADO, motivo(CodigoMotivo.DENTRO_DO_LIMITE, "RN-011", "dentro"),
-                        new Detalhes.LimiteHospedagem(bd("500.00"), 2)),
+                        new Detalhes.LimiteHospedagem(bd("500.00"), java.math.BigInteger.valueOf(2))),
                 aprovado(4, "d-012", "47.20", "47.20", "47.20"));
         JsonNode itens = lerSaida(texto).get("itens");
 

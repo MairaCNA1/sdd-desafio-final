@@ -1,6 +1,7 @@
 package reembolso;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 
 /**
  * Detalhes opcionais de um item na saída (spec, seção 4). Cada categoria tem os seus.
@@ -21,8 +22,8 @@ public sealed interface Detalhes {
      * Hospedagem.
      *
      * @param limiteAplicado o teto: N × 250,00
-     * @param diariasConsideradas o N lido da descrição (RN-011)
+     * @param diariasConsideradas o N lido da descrição (RN-011). Sem limite de tamanho, como o N lido
      */
-    record LimiteHospedagem(BigDecimal limiteAplicado, int diariasConsideradas) implements Detalhes {
+    record LimiteHospedagem(BigDecimal limiteAplicado, BigInteger diariasConsideradas) implements Detalhes {
     }
 }
