@@ -24,11 +24,11 @@
 
 ## Fase 1 — Fundação
 
-- [ ] **T-001** — Projeto Maven, pacote base e comando base
+- [x] **T-001** — Projeto Maven, pacote base e comando base
   - **Atende:** plano, seções 1 e 2 (infraestrutura, sem regra de negócio)
   - **Depende de:** DP-A
   - **Aceite:** `mvn test` compila com Java 21 e passa o teste `infra_pacote_carrega`. `mvn package` gera `target/reembolso.jar`, e `java -jar target/reembolso.jar --help` termina com código 0 e lista o subcomando `calcular`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `7d91230`
 
 - [ ] **T-002** — Política v3, leitura decimal exata e arredondamento
   - **Atende:** RN-002, AMB-008
