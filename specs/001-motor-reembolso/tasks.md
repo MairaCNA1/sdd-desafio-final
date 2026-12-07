@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; próxima: T-003)
+**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; próxima: T-004)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -36,11 +36,11 @@
   - **Aceite:** `rn002_arredonda_33_333_para_33_33`, `rn002_arredonda_10_005_para_10_01`, `rn002_arredonda_100_004_para_100_00`, `rn002_leitura_preserva_casas_decimais_da_entrada`.
   - **Commit:** `27913be`
 
-- [ ] **T-003** — Validação estrutural da entrada
+- [x] **T-003** — Validação estrutural da entrada
   - **Atende:** RN-001 (erros estruturais), AMB-015, AMB-007 (competência divergente)
   - **Depende de:** T-001
   - **Aceite:** `rn001_arquivo_malformado_aborta`, `rn001_periodo_ausente_aborta`, `rn001_competencia_fora_do_formato_aborta`, `rn001_inicio_posterior_a_fim_aborta`, `rn001_competencia_2026_08_com_periodo_de_julho_aborta`, `rn001_despesas_ausente_aborta`, `rn001_despesas_vazia_e_valida`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `1b15bf3`
 
 - [ ] **T-004** — Validação de item e `DADO_INVALIDO`
   - **Atende:** RN-001 (erros de item, tipos, nulos e vazios), AMB-015, D-004 (P5), D-005
