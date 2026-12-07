@@ -10,6 +10,29 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-005 — "1,5 diarias" e tipos, nulos e vazios · 2026-12-07
+
+**Gatilho:** a revisão do plano técnico (Java 21) mostrou que a RN-001 não dizia o que fazer com `null`, texto vazio e tipo errado em vários campos, e que a RN-011 não dizia o que fazer com um decimal na descrição. O usuário decidiu "1,5 diarias" → N = 1 e aprovou a tabela de tipos, nulos e vazios (DT-009 do plano). A primeira redação desta entrada aceitava `id` vazio e tratava `fornecedor` vazio como fornecedor, contra o que o usuário havia aprovado. O usuário apontou a inconsistência e a D-005 foi corrigida antes do commit.
+
+**O que mudou na spec** (versão 1.1 → 1.2):
+- **RN-011:** um número que faz parte de um decimal (1,5 ou 1.5) não é inteiro e não conta. "1,5 diarias" resulta em N = 1. Novo caso de aceite e novo caso de borda.
+- **RN-001:** `null`, ou tipo diferente do declarado na seção 4, em qualquer campo da despesa torna o item `DADO_INVALIDO`. Texto vazio: `id` vazio torna o item `DADO_INVALIDO`, `fornecedor` vazio e `descricao` vazia equivalem a ausentes, e `categoria` vazia não é reconhecida. Um elemento de `despesas` que não é objeto vira item `DADO_INVALIDO` com campos nulos. `periodo`, `competencia`, `inicio`, `fim` ou `despesas` ausentes, nulos ou de tipo errado, e `inicio` ou `fim` vazios, são erros estruturais. `colaborador` que não é objeto, ou com `id` ausente ou não texto, gera `colaborador_id` nulo.
+- **RN-008:** fornecedor ausente ou vazio nunca participa da detecção de duplicata.
+- **Seção 4:** a descrição de `colaborador_id` cobre os casos de colaborador não objeto e `id` não texto.
+- **Seção 7:** nove casos de borda novos.
+
+**Por quê:** a spec é onde o comportamento vive. Sem isso, os testes das T-004 e T-012 teriam de inventar o resultado esperado, e o comportamento ficaria só no plano.
+
+**O que isso invalidou:** nada. Não há código nem testes. Os casos já estavam planejados nas T-004 e T-012, e agora têm origem na spec.
+
+**Tasks afetadas:** T-004 e T-012, que ainda não foram iniciadas. A T-004 e a T-012 deixam de depender de uma decisão pendente.
+
+**Decisões de plano fechadas na mesma rodada, que não mudam a spec:** Jackson como biblioteca de JSON e Shade para o jar executável (DP-B), a tabela de tipos, nulos e vazios (DP-C), e o `README.md` do projeto substituindo o do desafio (DP-D). A DP-A, a instalação do JDK 21, continua aberta.
+
+**Custo:** quatro arquivos tocados (`spec.md`, `DECISIONS.md`, `plan.md` e `tasks.md`), uma rodada de aprovação.
+
+---
+
 ## D-004 — Correções da auditoria de consistência da spec · 2026-12-06
 
 **Gatilho:** a auditoria de consistência da spec v1.0 (cadeia RN → origem → aceite, AMB → regra e valores do exemplo oficial), pedida antes de elaborar o `plan.md`. Ela encontrou cinco problemas (P1 a P5). A auditoria foi feita pelo mesmo agente que escreveu a spec, então a revisão independente do Codex continua pendente.

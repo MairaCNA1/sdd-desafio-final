@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.1 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-06
+**Versão:** 1.2 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-07
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui cita linguagem, biblioteca, classe, função ou estrutura de pastas.
@@ -44,8 +44,8 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 | `despesas[].id` | texto | Identifica a despesa no resultado | sim |
 | `despesas[].data` | data | Data da despesa. Vale como data de lançamento | sim |
 | `despesas[].categoria` | texto | Categoria da despesa | sim |
-| `despesas[].descricao` | texto | Usada só para ler a quantidade de diárias | não (ausente = vazio) |
-| `despesas[].fornecedor` | texto | Usado só na detecção de duplicata | não (ausente = a despesa nunca é duplicata) |
+| `despesas[].descricao` | texto | Usada só para ler a quantidade de diárias | não (ausente ou vazia = vazio) |
+| `despesas[].fornecedor` | texto | Usado só na detecção de duplicata | não (ausente ou vazio = a despesa nunca é duplicata) |
 | `despesas[].valor` | número | Valor em reais. Negativo é estorno. Aceita mais de 2 casas | sim |
 | `despesas[].tem_nota_fiscal` | verdadeiro/falso | Indica a presença de nota fiscal | não (ausente = falso) |
 
@@ -53,7 +53,7 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 
 | Campo | Significado |
 |---|---|
-| `colaborador_id` | Repetido da entrada. Nulo quando o colaborador ou o `id` dele está ausente |
+| `colaborador_id` | Repetido da entrada. Nulo quando o colaborador está ausente ou não é um objeto, ou quando o `id` dele está ausente ou não é texto |
 | `competencia` | Repetida da entrada |
 | `total_reembolsavel` | Soma dos `valor_aprovado`, com 2 casas |
 | `itens[]` | Uma entrada por despesa, na mesma ordem da entrada |
@@ -123,9 +123,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 - **Erros de item** recusam só o item (`DADO_INVALIDO`) e os demais seguem: `id`, `data`, `categoria` ou `valor` ausente; `valor` não numérico; `data` inválida; `tem_nota_fiscal` que não seja verdadeiro ou falso; `fornecedor` ou `descricao` que não sejam texto.
 - Um item `DADO_INVALIDO` não entra em nenhum cálculo (limites, duplicata, viagem).
 - No item inválido, `id`, `categoria`, `valor_lancado` e `valor_considerado` ausentes ou inválidos saem nulos. A categoria, quando existe, sai normalizada. O colaborador ausente, ou sem `id`, gera `colaborador_id` nulo, e o cálculo segue normalmente.
+- **Tipos, nulos e vazios:**
+  - `null`, ou um tipo diferente do declarado na seção 4, em qualquer campo da despesa torna o item `DADO_INVALIDO`. Para `valor`, texto e verdadeiro/falso não são números. `data` precisa ser uma data de calendário existente, no formato `AAAA-MM-DD`.
+  - **Texto vazio** (sem caracteres, ou só com espaços): `id` vazio torna o item `DADO_INVALIDO`. `fornecedor` vazio equivale a fornecedor ausente e nunca participa da detecção de duplicata (RN-008). `descricao` vazia equivale a descrição ausente e vale vazio. `categoria` vazia não é reconhecida (RN-005). `data` e `valor` vazios são inválidos.
+  - Um elemento de `despesas` que não é um objeto torna-se um item `DADO_INVALIDO` com todos os campos nulos, identificado pela `posicao`.
+  - `periodo`, `competencia`, `inicio`, `fim` ou `despesas` ausentes, nulos ou de tipo errado, e `inicio` ou `fim` vazios, são erros estruturais.
+  - `colaborador` que não é um objeto, ou com `id` ausente ou que não é texto, gera `colaborador_id` nulo.
 
 **Origem:** decisão AMB-015 (a política não trata entrada inválida).
-**Aceite:** um item sem `valor` é recusado e os outros são calculados. `competencia` "2026-08" com período de julho aborta. `despesas` vazia gera total 0,00. Dois itens sem `id` na mesma entrada continuam distinguíveis pela `posicao`. Um item com `valor` "abc" sai com `valor_lancado` e `valor_considerado` nulos. Um item com `tem_nota_fiscal` igual a "sim" é recusado com `DADO_INVALIDO`, e os demais seguem.
+**Aceite:** um item sem `valor` é recusado e os outros são calculados. `competencia` "2026-08" com período de julho aborta. `despesas` vazia gera total 0,00. Dois itens sem `id` na mesma entrada continuam distinguíveis pela `posicao`. Um item com `valor` "abc" sai com `valor_lancado` e `valor_considerado` nulos. Um item com `tem_nota_fiscal` igual a "sim" é recusado com `DADO_INVALIDO`, e os demais seguem. Um item com `fornecedor` igual a `null` ou a um número é `DADO_INVALIDO`. Um item com `id` vazio ("") é recusado com `DADO_INVALIDO`. Um elemento de `despesas` que é um número vira um item `DADO_INVALIDO` com campos nulos. `colaborador` igual a "abc" gera `colaborador_id` nulo.
 
 ### RN-002 — Arredondamento na entrada
 
@@ -165,9 +171,9 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 
 ### RN-008 — Duplicatas
 
-**Regra:** são duplicatas as despesas de mesma data, mesma categoria, mesmo fornecedor (ignorando maiúsculas e espaços nas pontas) e mesmo valor considerado. A descrição e o `id` não contam. A comparação é feita **só entre despesas elegíveis** (que passaram nas RN-003 a RN-007). A primeira, na ordem da entrada, é mantida. As seguintes são `recusadas`, `DUPLICATA`, com a mensagem citando o `id` mantido. Uma despesa sem `fornecedor` não participa da detecção: nunca é duplicata nem torna outra duplicata.
+**Regra:** são duplicatas as despesas de mesma data, mesma categoria, mesmo fornecedor (ignorando maiúsculas e espaços nas pontas) e mesmo valor considerado. A descrição e o `id` não contam. A comparação é feita **só entre despesas elegíveis** (que passaram nas RN-003 a RN-007). A primeira, na ordem da entrada, é mantida. As seguintes são `recusadas`, `DUPLICATA`, com a mensagem citando o `id` mantido. Uma despesa sem `fornecedor` (campo ausente ou vazio) não participa da detecção: nunca é duplicata nem torna outra duplicata.
 **Origem:** política do RH, item 8; decisão AMB-004.
-**Aceite:** d-007 é recusado como duplicata de d-006. Com três cópias idênticas, as duas últimas são recusadas. Se a primeira cópia (acima de 100,00) não tem nota e a segunda tem, a primeira é recusada por falta de nota e a segunda é paga. "Bistro Central" e "bistro central" são o mesmo fornecedor. Duas despesas iguais sem fornecedor não são duplicatas.
+**Aceite:** d-007 é recusado como duplicata de d-006. Com três cópias idênticas, as duas últimas são recusadas. Se a primeira cópia (acima de 100,00) não tem nota e a segunda tem, a primeira é recusada por falta de nota e a segunda é paga. "Bistro Central" e "bistro central" são o mesmo fornecedor. Duas despesas iguais sem fornecedor não são duplicatas. Duas despesas iguais com fornecedor vazio não são duplicatas.
 
 ### RN-009 — Dias de viagem
 
@@ -196,7 +202,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 
 ### RN-011 — Hospedagem
 
-**Regra:** N é lido da descrição. Vale **somente a primeira ocorrência** de um número inteiro em algarismos seguido, com espaços opcionais, de "diária(s)" ou "noite(s)", sem diferenciar maiúsculas e acentos. Se esse número for 0, ou se não houver ocorrência, N = 1. Nenhuma outra ocorrência é considerada. O teto é N × 250,00. Cada despesa é avaliada isoladamente, e a ampliação de viagem não se aplica. Pago = `min(valor considerado, teto)`. Sem corte: `aprovado`, `DENTRO_DO_LIMITE`. Com corte: `aprovado_parcial`, `LIMITE_HOSPEDAGEM`.
+**Regra:** N é lido da descrição. Vale **somente a primeira ocorrência** de um número inteiro em algarismos seguido, com espaços opcionais, de "diária(s)" ou "noite(s)", sem diferenciar maiúsculas e acentos. Se esse número for 0, ou se não houver ocorrência, N = 1. Nenhuma outra ocorrência é considerada. Um número que faz parte de um decimal (como 1,5 ou 1.5) não é inteiro e não conta. O teto é N × 250,00. Cada despesa é avaliada isoladamente, e a ampliação de viagem não se aplica. Pago = `min(valor considerado, teto)`. Sem corte: `aprovado`, `DENTRO_DO_LIMITE`. Com corte: `aprovado_parcial`, `LIMITE_HOSPEDAGEM`.
 **Origem:** política do RH, itens 3 e 4; decisão AMB-003.
 **Aceite:**
 - d-010 ("2 diarias", 480,00): teto 500,00, pago por inteiro.
@@ -205,6 +211,7 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 - "0 noites": N = 1.
 - "0 noites e 2 diarias" com 480,00 e nota: N = 1, pago 250,00.
 - "2 diarias e 0 noites": N = 2.
+- "1,5 diarias" com 480,00 e nota: N = 1, pago 250,00.
 - Derivado: 3 diárias por 800,00 com nota paga 750,00.
 - Duas hospedagens na mesma data têm, cada uma, o seu teto.
 
@@ -281,6 +288,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | Item fora do período e sem nota (acima de 100,00) | Recusado com `FORA_DO_PERIODO`, o motivo da regra de menor número | RN-006, RN-007, Seção 8 |
 | Alimentação no mesmo dia: 150,00 sem nota e depois 50,00 | O primeiro é `SEM_NOTA_FISCAL`. O segundo é pago por inteiro (50,00), porque o recusado não consome limite | RN-007, RN-010, Seção 8 |
 | `tem_nota_fiscal` que não seja verdadeiro ou falso, ou `fornecedor`/`descricao` que não sejam texto | `DADO_INVALIDO` só no item | RN-001 |
+| "1,5 diarias" | N = 1, porque 1,5 não é inteiro | RN-011 |
+| `fornecedor` igual a `null` ou a um número | `DADO_INVALIDO` só no item | RN-001 |
+| `descricao` igual a `null` | `DADO_INVALIDO` só no item | RN-001 |
+| `id` vazio ("") | `DADO_INVALIDO`, `id` nulo, identificado pela `posicao` | RN-001 |
+| `categoria` vazia | `CATEGORIA_FORA_DA_POLITICA` | RN-003, RN-005 |
+| Duas despesas iguais com fornecedor vazio | Não são duplicatas (fornecedor vazio equivale a ausente) | RN-008 |
+| Elemento de `despesas` que não é um objeto | `DADO_INVALIDO`, campos nulos, identificado pela `posicao` | RN-001 |
+| `colaborador` que não é objeto, ou com `id` que não é texto | `colaborador_id` nulo, cálculo normal | RN-001 |
+| `inicio` ou `fim` vazios, ou `periodo` nulo | Erro estrutural, aborta | RN-001 |
 
 ## 8. Ordem de aplicação das regras
 
