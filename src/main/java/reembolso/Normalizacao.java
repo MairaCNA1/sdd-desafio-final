@@ -33,4 +33,13 @@ public final class Normalizacao {
     public static String normalizarCategoria(String categoria) {
         return categoria.strip().toLowerCase(Locale.ROOT);
     }
+
+    /**
+     * RN-008: o fornecedor é comparado ignorando maiúsculas e espaços nas
+     * pontas, e nada além disso. Só vale para fornecedor presente: o ausente ou
+     * vazio nunca entra na comparação.
+     */
+    public static String normalizarFornecedor(String fornecedor) {
+        return fornecedor.strip().toLowerCase(Locale.ROOT);
+    }
 }
