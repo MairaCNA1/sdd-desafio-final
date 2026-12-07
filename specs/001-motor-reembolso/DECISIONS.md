@@ -10,6 +10,26 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-007 — `valor_lancado` preserva o original, com no mínimo 2 casas · 2026-12-07
+
+**Gatilho:** ao começar a T-006 (estrutura e serialização do resultado), encontrei um conflito. A spec dizia que `valor_lancado` é o "valor original" e que só o `total_reembolsavel` tem "2 casas". O plano (DT-005) e o teste previsto para a T-006 partiam de que todos os valores saem com 2 casas. A diferença aparece no d-011 (33,333) e em entradas como `100` ou `72,5`. A implementação foi parada e a pergunta foi feita ao usuário, com três alternativas: A (exatamente como lido), B (sempre 2 casas, arredondado) e C (original, com no mínimo 2 casas). O usuário escolheu a C.
+
+**O que mudou na spec** (versão 1.2 → 1.3):
+- **Seção 4:** `itens[].valor_lancado` é o valor original, sem arredondar, escrito com no mínimo 2 casas. 33,333 sai 33,333, 100 sai 100,00 e 72,5 sai 72,50.
+- **Seção 7:** duas linhas novas de casos de borda: o d-011 (`valor_lancado` 33,333 e `valor_considerado` 33,33) e a entrada inteira ou com 1 casa.
+
+**O que mudou no plano** (versão 1.1 → 1.2): a DT-005 e a linha de valores monetários do modelo de dados. O valor lançado guarda a escala original, e a serialização o completa com zeros até 2 casas. `valor_considerado`, `valor_aprovado`, `total_reembolsavel` e `limite_aplicado` saem com escala 2.
+
+**Por quê:** `valor_lancado` e `valor_considerado` existem como dois campos para mostrar o que foi lançado e o que foi considerado. Arredondar os dois a 2 casas apagaria a diferença. Gravar `100` sem casas deixaria o dinheiro com formatos diferentes na mesma saída.
+
+**O que isso invalidou:** nada. Não há código nem testes da T-006. A T-002 já lê o valor em decimal exato e preserva a escala original, e o `Item` da T-004 já guarda o valor lançado assim.
+
+**Tasks afetadas:** T-006, que ganhou o teste `saida_valor_lancado_preserva_o_original_com_no_minimo_duas_casas` e passou a citar a D-007. O cabeçalho do `tasks.md` aponta agora para a spec 1.3 e o plano 1.2.
+
+**Custo:** quatro arquivos de documentação tocados (`spec.md`, `plan.md`, `tasks.md` e `DECISIONS.md`) e uma pergunta ao usuário.
+
+---
+
 ## D-006 — DP-A resolvida: JDK 21 instalado, `JAVA_HOME` global ainda no JDK 17 · 2026-12-07
 
 **Gatilho:** o início da T-001 mostrou que o JDK 21 já estava instalado, mas o `JAVA_HOME` global do Windows continuava apontando para o JDK 17.0.2. O plano e as tasks ainda diziam que a DP-A estava em aberto e que o JDK 21 não estava instalado.

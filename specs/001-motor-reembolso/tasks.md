@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; próxima: T-006)
+**Baseado na spec:** 1.3 · **Plano:** 1.2 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; próxima: T-006)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -55,9 +55,9 @@
   - **Commit:** `2cf0e23`
 
 - [ ] **T-006** — Estrutura do resultado e serialização
-  - **Atende:** spec seção 4, AMB-014, D-004 (P3), DT-005
+  - **Atende:** spec seção 4, AMB-014, D-004 (P3), D-007, DT-005
   - **Depende de:** T-002
-  - **Aceite:** `saida_numeros_sempre_com_duas_casas_no_texto`, `saida_sem_notacao_cientifica`, `saida_campos_ausentes_saem_nulos`, `saida_colaborador_id_nulo_quando_ausente`, `saida_itens_na_ordem_da_entrada_com_posicao`, `saida_motivo_sempre_presente`, `saida_detalhes_de_hospedagem_e_de_alimentacao`.
+  - **Aceite:** `saida_numeros_sempre_com_duas_casas_no_texto`, `saida_valor_lancado_preserva_o_original_com_no_minimo_duas_casas` (33,333 → `33.333`, 100 → `100.00`, 72,5 → `72.50`), `saida_sem_notacao_cientifica`, `saida_campos_ausentes_saem_nulos`, `saida_colaborador_id_nulo_quando_ausente`, `saida_itens_na_ordem_da_entrada_com_posicao`, `saida_motivo_sempre_presente`, `saida_detalhes_de_hospedagem_e_de_alimentacao`.
   - **Commit:** `<hash preenchido depois>`
 
 ## Fase 2 — Regras de negócio

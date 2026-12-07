@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 1.1 · **Baseado na spec:** 1.2 · **Status:** proposta revisada, sem pendências em aberto (DP-A resolvida em 2026-12-07)
+**Versão:** 1.2 · **Baseado na spec:** 1.3 · **Status:** proposta revisada, sem pendências em aberto (DP-A resolvida em 2026-12-07)
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se
@@ -71,7 +71,7 @@ Pacote `reembolso`, em `src/main/java`:
 - **Decisão do item:** `Status` (enum), `valor_aprovado`, `Motivo` (código, regra e mensagem) e detalhes. Um item sem decisão está "em avaliação".
 - **Período:** competência, início e fim.
 - **Contexto de execução:** período, `colaborador_id` e a cobertura de viagem.
-- **Valores monetários:** sempre `BigDecimal`, com escala 2 depois da etapa 1. Nunca `double`.
+- **Valores monetários:** sempre `BigDecimal`, com escala 2 depois da etapa 1. Nunca `double`. O valor lançado guarda a escala original, e a serialização o completa até 2 casas (DT-005, D-007).
 - **Justificativa:** carregada pelo `Motivo`. Um item aprovado também tem motivo (`DENTRO_DO_LIMITE`).
 
 ## 4. Como a política é representada
@@ -109,9 +109,9 @@ Ver a seção 4. **Alternativa descartada:** arquivo de configuração.
 
 ### DT-005 — Saída com 2 casas
 
-**Contexto:** a spec pede `total_reembolsavel` "com 2 casas", e o exemplo mostra `60.00`.
-**Decisão:** os valores são `BigDecimal` com escala 2, gravados em notação simples (sem expoente) e sem remoção de zeros finais. Campos nulos saem como `null`.
-**Alternativa descartada:** `double` (sairia `60.0` e `54.9`) ou texto (`"60.00"`, que deixaria de ser número).
+**Contexto:** a spec pede `total_reembolsavel` "com 2 casas", e o exemplo mostra `60.00`. O `valor_lancado` é o valor original, que pode ter mais de 2 casas (d-011 = 33,333). A D-007 decidiu que ele preserva o original, com no mínimo 2 casas.
+**Decisão:** os valores são `BigDecimal`, gravados em notação simples (sem expoente) e sem remoção de zeros finais. `valor_considerado`, `valor_aprovado`, `total_reembolsavel` e `limite_aplicado` saem com escala 2. `valor_lancado` sai com a escala original, completada com zeros até no mínimo 2 casas (33.333 → `33.333`, 100 → `100.00`, 72.5 → `72.50`), sem arredondar. Campos nulos saem como `null`.
+**Alternativa descartada:** `double` (sairia `60.0` e `54.9`) ou texto (`"60.00"`, que deixaria de ser número). Também descartei arredondar o `valor_lancado` a 2 casas (perderia o original) e gravá-lo exatamente como lido (`100` sem casas).
 **Consequência:** a configuração do gerador de JSON é testada pelo texto produzido, não só pelo valor (T-006).
 
 ### DT-006 — Leitura de diárias por expressão regular

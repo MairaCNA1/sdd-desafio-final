@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.2 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-07
+**Versão:** 1.3 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-07
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui cita linguagem, biblioteca, classe, função ou estrutura de pastas.
@@ -60,7 +60,7 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 | `itens[].posicao` | Posição da despesa na lista de entrada, começando em 1. Presente em todo item |
 | `itens[].id` | Identificação da despesa. Nulo quando ausente na entrada |
 | `itens[].categoria` | Categoria já normalizada. Nula quando ausente |
-| `itens[].valor_lancado` | Valor original. Nulo quando ausente ou inválido |
+| `itens[].valor_lancado` | Valor original, sem arredondar e escrito com no mínimo 2 casas (33,333 sai 33,333; 100 sai 100,00; 72,5 sai 72,50). Nulo quando ausente ou inválido |
 | `itens[].valor_considerado` | Valor após o arredondamento a 2 casas. Nulo quando o valor está ausente ou inválido |
 | `itens[].valor_aprovado` | Valor reembolsável do item |
 | `itens[].status` | `aprovado`, `aprovado_parcial`, `recusado` ou `ignorado` |
@@ -297,6 +297,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | Elemento de `despesas` que não é um objeto | `DADO_INVALIDO`, campos nulos, identificado pela `posicao` | RN-001 |
 | `colaborador` que não é objeto, ou com `id` que não é texto | `colaborador_id` nulo, cálculo normal | RN-001 |
 | `inicio` ou `fim` vazios, ou `periodo` nulo | Erro estrutural, aborta | RN-001 |
+| `valor` 33,333 (d-011) | `valor_lancado` 33,333 (o original) e `valor_considerado` 33,33 | RN-002, Seção 4 |
+| `valor` inteiro (100) ou com 1 casa (72,5) | `valor_lancado` sai 100,00 e 72,50 (no mínimo 2 casas) | Seção 4 |
 
 ## 8. Ordem de aplicação das regras
 
