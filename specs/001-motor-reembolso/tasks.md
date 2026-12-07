@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.3 · **Plano:** 1.2 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; próxima: T-008)
+**Baseado na spec:** 1.3 · **Plano:** 1.2 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; próxima: T-009)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -68,11 +68,11 @@
   - **Aceite:** `rn004_estorno_d009_e_ignorado_com_zero`, `rn004_estorno_nao_afeta_total_nem_limite`, `secao8_primeira_regra_decide_o_motivo`.
   - **Commit:** `e4a1477`
 
-- [ ] **T-008** — Categoria fora da política
+- [x] **T-008** — Categoria fora da política
   - **Atende:** RN-005, AMB-010
   - **Depende de:** T-007
   - **Aceite:** `rn005_coworking_d005_e_recusado`, `rn005_categoria_desconhecida_tem_motivo_e_regra`, `rn005_categoria_vazia_e_fora_da_politica`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `d929c11`
 
 - [ ] **T-009** — Período de competência
   - **Atende:** RN-006, AMB-007
