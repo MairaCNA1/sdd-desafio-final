@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; próxima: T-004)
+**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; próxima: T-005)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -42,11 +42,11 @@
   - **Aceite:** `rn001_arquivo_malformado_aborta`, `rn001_periodo_ausente_aborta`, `rn001_competencia_fora_do_formato_aborta`, `rn001_inicio_posterior_a_fim_aborta`, `rn001_competencia_2026_08_com_periodo_de_julho_aborta`, `rn001_despesas_ausente_aborta`, `rn001_despesas_vazia_e_valida`.
   - **Commit:** `1b15bf3`
 
-- [ ] **T-004** — Validação de item e `DADO_INVALIDO`
+- [x] **T-004** — Validação de item e `DADO_INVALIDO`
   - **Atende:** RN-001 (erros de item, tipos, nulos e vazios), AMB-015, D-004 (P5), D-005
   - **Depende de:** T-002, T-003
   - **Aceite:** `rn001_item_sem_id_e_dado_invalido_e_demais_seguem`, `rn001_item_sem_valor_e_dado_invalido`, `rn001_item_sem_data_ou_categoria_e_dado_invalido`, `rn001_valor_abc_deixa_valores_nulos`, `rn001_valor_booleano_e_dado_invalido`, `rn001_valor_null_e_dado_invalido`, `rn001_data_inexistente_e_dado_invalido`, `rn001_nota_fiscal_sim_e_dado_invalido`, `rn001_nota_fiscal_null_e_dado_invalido`, `rn001_fornecedor_numerico_e_dado_invalido`, `rn001_descricao_null_e_dado_invalido`, `rn001_campos_opcionais_ausentes_sao_validos`, `rn001_id_vazio_e_dado_invalido`, `rn001_descricao_vazia_equivale_a_ausente`, `rn001_elemento_que_nao_e_objeto_e_dado_invalido`, `rn001_dois_itens_sem_id_distinguem_por_posicao`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `9f011fb`
 
 - [ ] **T-005** — Normalização de categoria
   - **Atende:** RN-003, AMB-010
