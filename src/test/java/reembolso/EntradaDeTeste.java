@@ -53,17 +53,45 @@ final class EntradaDeTeste {
         return ValidadorEntrada.validarItens(LeitorJson.ler("[" + String.join(", ", despesas) + "]"));
     }
 
-    /** Roda o motor com as etapas da política sobre as despesas, no período de julho. */
+    /**
+     * O motor só com as etapas de recusa (RN-004 a RN-008, etapas 2 a 6). Nele, um item
+     * "em avaliação" é um item que passou por todas as recusas e seguiria para os limites.
+     * É com ele que os testes dessas regras dizem "o item segue".
+     */
+    static Motor motorDeRecusas() {
+        return new Motor(List.of(
+                new EtapaEstorno(),
+                new EtapaCategoria(),
+                new EtapaPeriodo(),
+                new EtapaNotaFiscal(),
+                new EtapaDuplicata()));
+    }
+
+    /** Roda as etapas de recusa sobre as despesas, no período de julho. */
     static Contexto avaliar(String... despesas) {
+        return motorDeRecusas().avaliar(JULHO, itens(despesas));
+    }
+
+    /** Roda as etapas de recusa sobre o exemplo oficial. */
+    static Contexto avaliarExemploOficial() throws IOException {
+        return avaliarExemploOficial(motorDeRecusas());
+    }
+
+    /** Roda o motor completo (recusas e limites) sobre as despesas, no período de julho. */
+    static Contexto avaliarComLimites(String... despesas) {
         return new Motor().avaliar(JULHO, itens(despesas));
     }
 
-    /** Roda o motor com as etapas da política sobre o exemplo oficial. */
-    static Contexto avaliarExemploOficial() throws IOException {
+    /** Roda o motor completo (recusas e limites) sobre o exemplo oficial. */
+    static Contexto avaliarExemploOficialComLimites() throws IOException {
+        return avaliarExemploOficial(new Motor());
+    }
+
+    private static Contexto avaliarExemploOficial(Motor motor) throws IOException {
         String texto = Files.readString(Path.of("exemplos", "despesas-exemplo.json"), StandardCharsets.UTF_8);
         var raiz = LeitorJson.ler(texto);
         Periodo periodo = ValidadorEntrada.validarEstrutura(raiz);
-        return new Motor().avaliar(periodo, ValidadorEntrada.validarItens(raiz.get("despesas")));
+        return motor.avaliar(periodo, ValidadorEntrada.validarItens(raiz.get("despesas")));
     }
 
     /** O índice do item com o {@code id} dado, para olhar a decisão dele. */

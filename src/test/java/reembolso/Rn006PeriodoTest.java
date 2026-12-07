@@ -75,7 +75,7 @@ class Rn006PeriodoTest {
     void rn006_o_periodo_vem_da_entrada_e_nao_de_julho_fixo() {
         // Um período de fevereiro de 2026 (28 dias): 28/02 é o fim e é aceito; 01/03 é recusado.
         Periodo fevereiro = new Periodo(YearMonth.of(2026, 2), LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28));
-        Contexto contexto = new Motor().avaliar(fevereiro, EntradaDeTeste.itens(
+        Contexto contexto = EntradaDeTeste.motorDeRecusas().avaliar(fevereiro, EntradaDeTeste.itens(
                 EntradaDeTeste.despesa("a", "2026-02-28", "alimentacao", "10.00"),
                 EntradaDeTeste.despesa("b", "2026-03-01", "alimentacao", "10.00"),
                 EntradaDeTeste.despesa("c", "2026-07-15", "alimentacao", "10.00")));
@@ -89,7 +89,7 @@ class Rn006PeriodoTest {
     void rn006_o_periodo_pode_ser_menor_que_o_mes() {
         // O período é inicio–fim, que pode ser parte do mês (spec, seção 4).
         Periodo meioMes = new Periodo(YearMonth.of(2026, 7), LocalDate.of(2026, 7, 10), LocalDate.of(2026, 7, 20));
-        Contexto contexto = new Motor().avaliar(meioMes, EntradaDeTeste.itens(
+        Contexto contexto = EntradaDeTeste.motorDeRecusas().avaliar(meioMes, EntradaDeTeste.itens(
                 EntradaDeTeste.despesa("a", "2026-07-09", "alimentacao", "10.00"),
                 EntradaDeTeste.despesa("b", "2026-07-10", "alimentacao", "10.00"),
                 EntradaDeTeste.despesa("c", "2026-07-20", "alimentacao", "10.00"),

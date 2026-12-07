@@ -20,7 +20,8 @@ public final class Motor {
                 new EtapaCategoria(),
                 new EtapaPeriodo(),
                 new EtapaNotaFiscal(),
-                new EtapaDuplicata()));
+                new EtapaDuplicata(),
+                new EtapaLimiteDiario()));
     }
 
     /** O motor com etapas escolhidas, para os testes da ordem do pipeline. */

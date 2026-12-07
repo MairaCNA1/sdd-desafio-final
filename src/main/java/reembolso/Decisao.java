@@ -21,6 +21,23 @@ public record Decisao(Status status, BigDecimal valorAprovado, Motivo motivo, De
         return new Decisao(Status.RECUSADO, ZERO, new Motivo(codigo, regra, mensagem), null);
     }
 
+    /** Item recusado por uma regra de limite (RN-010): {@code recusado}, aprovado 0,00 e detalhes (D-008). */
+    public static Decisao recusado(CodigoMotivo codigo, String regra, String mensagem, Detalhes detalhes) {
+        return new Decisao(Status.RECUSADO, ZERO, new Motivo(codigo, regra, mensagem), detalhes);
+    }
+
+    /** Item pago por inteiro por uma regra de limite (RN-010, RN-011): {@code aprovado}, com detalhes (D-008). */
+    public static Decisao aprovado(BigDecimal valorAprovado, CodigoMotivo codigo, String regra, String mensagem,
+            Detalhes detalhes) {
+        return new Decisao(Status.APROVADO, valorAprovado, new Motivo(codigo, regra, mensagem), detalhes);
+    }
+
+    /** Item pago em parte, cortado por um limite (RN-010, RN-011): {@code aprovado_parcial}, com detalhes (D-008). */
+    public static Decisao aprovadoParcial(BigDecimal valorAprovado, CodigoMotivo codigo, String regra,
+            String mensagem, Detalhes detalhes) {
+        return new Decisao(Status.APROVADO_PARCIAL, valorAprovado, new Motivo(codigo, regra, mensagem), detalhes);
+    }
+
     /** Estorno (RN-004): {@code ignorado} e aprovado 0,00. */
     public static Decisao ignorado(CodigoMotivo codigo, String regra, String mensagem) {
         return new Decisao(Status.IGNORADO, ZERO, new Motivo(codigo, regra, mensagem), null);

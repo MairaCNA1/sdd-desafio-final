@@ -78,7 +78,7 @@ class Rn009ViagemTest {
     void rn009_hospedagem_fora_do_periodo_cobre_dias_do_periodo() {
         // 30/06 com 3 diárias, recusada por período: cobre 01 e 02/07.
         String fora = hotel("h", "2026-06-30", "300.00", "Hotel, 3 diarias");
-        Contexto contexto = new Motor().avaliar(EntradaDeTeste.JULHO, EntradaDeTeste.itens(fora));
+        Contexto contexto = EntradaDeTeste.motorDeRecusas().avaliar(EntradaDeTeste.JULHO, EntradaDeTeste.itens(fora));
         assertEquals(CodigoMotivo.FORA_DO_PERIODO, contexto.decisao(0).motivo().codigo());
 
         CoberturaViagem cobertura = CoberturaViagem.de(contexto.itens());
