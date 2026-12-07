@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.3 · **Plano:** 1.2 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; próxima: T-010)
+**Baseado na spec:** 1.3 · **Plano:** 1.2 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; próxima: T-011)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -80,11 +80,11 @@
   - **Aceite:** `rn006_d008_de_abril_e_recusado`, `rn006_d014_em_31_07_e_aceito`, `rn006_data_igual_ao_inicio_e_aceita`, `rn006_um_dia_depois_do_fim_e_recusado`.
   - **Commit:** `c4e9732`
 
-- [ ] **T-010** — Nota fiscal obrigatória
+- [x] **T-010** — Nota fiscal obrigatória
   - **Atende:** RN-007, AMB-005, AMB-006, D-004 (P1)
   - **Depende de:** T-009
   - **Aceite:** `rn007_d003_100_00_sem_nota_segue`, `rn007_d004_100_01_sem_nota_e_recusado`, `rn007_d013_690_sem_nota_e_recusado`, `rn007_100_004_arredonda_e_dispensa_nota`, `rn007_nota_ausente_vale_falso`, `rn007_100_01_com_nota_segue`, `rn007_fora_do_periodo_e_sem_nota_recebe_fora_do_periodo`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `12fb97d`
 
 - [ ] **T-011** — Duplicatas entre despesas elegíveis
   - **Atende:** RN-008, AMB-004, D-002
