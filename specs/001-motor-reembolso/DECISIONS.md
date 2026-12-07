@@ -10,6 +10,28 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-006 — DP-A resolvida: JDK 21 instalado, `JAVA_HOME` global ainda no JDK 17 · 2026-12-07
+
+**Gatilho:** o início da T-001 mostrou que o JDK 21 já estava instalado, mas o `JAVA_HOME` global do Windows continuava apontando para o JDK 17.0.2. O plano e as tasks ainda diziam que a DP-A estava em aberto e que o JDK 21 não estava instalado.
+
+**O que mudou na spec:** nada. A spec continua na versão 1.2. Esta é uma decisão de ambiente, e não de negócio.
+
+**O que mudou no plano e nas tasks:**
+- **Estado verificado:** o JDK 21 (Corretto 21.0.12.1) está em `C:\Users\mnascias\.jdks\corretto-21.0.12.1`. Java 21.0.12.1 e Maven 3.9.11 foram verificados com `mvn -v`, `mvn test` e `mvn package` na T-001. O `JAVA_HOME` global do Windows ainda aponta para o JDK 17.0.2 (`C:\Users\mnascias\desenv\jdk`) e não foi alterado.
+- **Regra de trabalho:** cada terminal define `JAVA_HOME` e `PATH` para o JDK 21 antes de rodar o Maven, e confere com `mvn -v`.
+- **`plan.md`:** status do cabeçalho, nota de ambiente da seção 1 (com os comandos para Bash e PowerShell), o risco do JDK errado (que passou de "JDK 21 não instalado" para "terminal com o JDK errado") e a seção 8, que agora não tem pendências em aberto.
+- **`tasks.md`:** o pré-requisito da T-001 passou a "atendido" e a dependência da T-001 ficou como "DP-A (resolvida)".
+
+**Por quê:** o plano e as tasks devem refletir o que foi verificado. Dizer que o JDK 21 não está instalado seria falso, e omitir o `JAVA_HOME` global faria o build falhar em um terminal novo, sem explicação.
+
+**O que isso invalidou:** nada. O código e os testes da T-001 (`7d91230`) já foram feitos e verificados com o JDK 21.
+
+**Tasks afetadas:** nenhuma precisa ser refeita. A T-020 (README do projeto) deve avisar da necessidade de definir `JAVA_HOME` e `PATH`.
+
+**Custo:** três arquivos de documentação tocados (`plan.md`, `tasks.md` e `DECISIONS.md`), nenhuma linha de código.
+
+---
+
 ## D-005 — "1,5 diarias" e tipos, nulos e vazios · 2026-12-07
 
 **Gatilho:** a revisão do plano técnico (Java 21) mostrou que a RN-001 não dizia o que fazer com `null`, texto vazio e tipo errado em vários campos, e que a RN-011 não dizia o que fazer com um decimal na descrição. O usuário decidiu "1,5 diarias" → N = 1 e aprovou a tabela de tipos, nulos e vazios (DT-009 do plano). A primeira redação desta entrada aceitava `id` vazio e tratava `fornecedor` vazio como fornecedor, contra o que o usuário havia aprovado. O usuário apontou a inconsistência e a D-005 foi corrigida antes do commit.

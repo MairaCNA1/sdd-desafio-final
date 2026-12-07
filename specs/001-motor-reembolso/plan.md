@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 1.0 · **Baseado na spec:** 1.2 · **Status:** proposta revisada, com a DP-A (JDK 21) em aberto
+**Versão:** 1.1 · **Baseado na spec:** 1.2 · **Status:** proposta revisada, sem pendências em aberto (DP-A resolvida em 2026-12-07)
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se
@@ -23,7 +23,11 @@
 
 **Comandos:** `mvn test` roda os testes. `mvn package` compila, testa e gera o jar. O comando do sistema é `java -jar target/reembolso.jar calcular --input <arquivo> --output <arquivo>`.
 
-**Atenção ao ambiente:** o JDK instalado hoje é o 17.0.2, e o plano mira Java 21 (ver DP-A).
+**Ambiente (DP-A, resolvida):** o JDK 21 está instalado em `C:\Users\mnascias\.jdks\corretto-21.0.12.1`. Java 21.0.12.1 e Maven 3.9.11 foram verificados com sucesso (`mvn -v`, `mvn test` e `mvn package`). O `JAVA_HOME` global do Windows **ainda aponta para o JDK 17.0.2** (`C:\Users\mnascias\desenv\jdk`), e o ambiente global não foi alterado. Por isso cada terminal precisa definir `JAVA_HOME` e `PATH` para o JDK 21 antes de rodar o Maven:
+
+- Bash: `export JAVA_HOME="/c/Users/mnascias/.jdks/corretto-21.0.12.1"` e `export PATH="$JAVA_HOME/bin:$PATH"`
+- PowerShell: `$env:JAVA_HOME = "C:\Users\mnascias\.jdks\corretto-21.0.12.1"` e `$env:Path = "$env:JAVA_HOME\bin;$env:Path"`
+- Conferência: `mvn -v` deve mostrar `Java version: 21.0.12.1`.
 
 ## 2. Arquitetura
 
@@ -182,7 +186,7 @@ Ver a seção 4. **Alternativa descartada:** arquivo de configuração.
 
 | Risco | Probabilidade | O que faço se acontecer |
 |---|---|---|
-| **JDK 21 não instalado** (o ambiente tem o 17.0.2) | Alta | Pausar antes da T-001 até a DP-A ser resolvida |
+| **Terminal com o JDK errado.** O JDK 21 está instalado, mas o `JAVA_HOME` global do Windows ainda aponta para o 17.0.2 (DP-A) | Alta | Definir `JAVA_HOME` e `PATH` para o JDK 21 em cada terminal e conferir com `mvn -v` antes de compilar. O `README.md` (T-020) e o `CLAUDE.md` avisam disso |
 | Jackson remove zeros finais ou usa notação científica | Média | Teste do texto gerado (T-006) e configuração explícita |
 | Maven sem rede para baixar dependências na primeira execução | Média | O README diz que a primeira compilação precisa de internet |
 | Codificação Cp1252 estraga acentos | Média | UTF-8 explícito (DT-011) e teste com acentos |
@@ -194,11 +198,10 @@ Ver a seção 4. **Alternativa descartada:** arquivo de configuração.
 
 ## 8. Pendências de aprovação
 
-| ID | Pendência | Recomendação |
-|---|---|---|
-| **DP-A** | O JDK instalado é o 17.0.2, e o plano usa Java 21. É preciso instalar um JDK 21 e apontar `JAVA_HOME` antes da T-001. Eu não instalo nada sem a sua autorização | Instalar um JDK 21 (Temurin, por exemplo) |
+Nenhuma pendência em aberto.
 
 **Resolvidas:**
+- **DP-A:** o JDK 21 (Corretto 21.0.12.1) está instalado em `C:\Users\mnascias\.jdks\corretto-21.0.12.1`. Java 21 e Maven 3.9.11 foram verificados. O `JAVA_HOME` global do Windows continua apontando para o JDK 17.0.2, e cada terminal define `JAVA_HOME` e `PATH` para o JDK 21 (ver seção 1). Registrada no `DECISIONS.md` (D-006).
 - A stack (Java 21, Maven e JUnit 5).
 - **DP-B:** `jackson-databind` e o plugin Shade foram aprovados.
 - **DP-C:** a tabela de tipos, nulos e vazios (DT-009) foi confirmada.

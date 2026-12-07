@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.2 · **Plano:** 1.0 · **Status:** proposta revisada (nenhuma task iniciada)
+**Baseado na spec:** 1.2 · **Plano:** 1.1 · **Status:** em execução (T-001 concluída, `7d91230`; próxima: T-002)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -18,7 +18,7 @@
 5. **Commit documental imediato:** `docs(tasks): conclui T-00X (<hash>)`, com `tasks.md` atualizado (`[x]` e o hash do commit do passo 4).
 6. Ao fim de cada sessão de trabalho: `/export` para `docs/sessions/NN-descricao.md`.
 
-**Pré-requisito antes da T-001:** DP-A (JDK 21 instalado e `JAVA_HOME` apontando para ele). As demais pendências (DP-B, DP-C, DP-D e D-005) estão resolvidas.
+**Pré-requisito da T-001 (atendido):** DP-A resolvida. O JDK 21 está em `C:\Users\mnascias\.jdks\corretto-21.0.12.1`, com Java 21 e Maven 3.9.11 verificados. O `JAVA_HOME` global do Windows ainda aponta para o JDK 17.0.2, então **cada terminal define `JAVA_HOME` e `PATH` para o JDK 21** antes de rodar o Maven (comandos no plano, seção 1) e confere com `mvn -v`. As demais pendências (DP-B, DP-C, DP-D e D-005) também estão resolvidas. Ver D-006 no `DECISIONS.md`.
 
 ---
 
@@ -26,7 +26,7 @@
 
 - [x] **T-001** — Projeto Maven, pacote base e comando base
   - **Atende:** plano, seções 1 e 2 (infraestrutura, sem regra de negócio)
-  - **Depende de:** DP-A
+  - **Depende de:** DP-A (resolvida)
   - **Aceite:** `mvn test` compila com Java 21 e passa o teste `infra_pacote_carrega`. `mvn package` gera `target/reembolso.jar`, e `java -jar target/reembolso.jar --help` termina com código 0 e lista o subcomando `calcular`.
   - **Commit:** `7d91230`
 
