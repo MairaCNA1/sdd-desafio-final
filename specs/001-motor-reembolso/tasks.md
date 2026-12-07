@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; próxima: T-014)
+**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; próxima: T-015)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -104,11 +104,11 @@
   - **Aceite:** `rn009_d010_cobre_14_e_15_de_julho`, `rn009_dia_de_saida_16_nao_e_viagem`, `rn009_d013_recusada_ainda_cobre_22_a_24`, `rn009_hospedagem_fora_do_periodo_cobre_dias_do_periodo`, `rn009_hospedagem_invalida_nao_cobre`, `rn009_estorno_de_hospedagem_nao_cobre`, `rn009_hospedagem_de_valor_zero_cobre`, `rn009_numero_enorme_de_diarias_nao_enumera_dias`.
   - **Commit:** `ab77e64`
 
-- [ ] **T-014** — Limite diário de alimentação e transporte
+- [x] **T-014** — Limite diário de alimentação e transporte
   - **Atende:** RN-010, AMB-001, AMB-002, AMB-009, D-004 (P1, P2), D-008
   - **Depende de:** T-010, T-011, T-013
   - **Aceite:** `rn010_amb002_d001_60_e_d002_zero`, `rn010_d003_transporte_80`, `rn010_d014_61_corta_para_60`, `rn010_d011_em_dia_de_viagem_limite_90`, `rn010_d006_54_90_integral`, `rn010_d012_47_20_integral`, `rn010_valor_igual_ao_saldo_e_pago_inteiro`, `rn010_transporte_em_viagem_limite_120`, `rn010_item_recusado_nao_consome_limite_150_sem_nota_e_50`, `rn010_valor_zero_com_saldo_esgotado_e_aprovado`, `rn010_detalhes_em_aprovado_parcial_e_esgotado` (D-008: `limite_aplicado` e `dia_de_viagem` nos três resultados), `rn010_item_recusado_antes_nao_tem_detalhes`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `d804ddc`
 
 - [ ] **T-015** — Teto de hospedagem
   - **Atende:** RN-011 (teto), AMB-003, D-008
