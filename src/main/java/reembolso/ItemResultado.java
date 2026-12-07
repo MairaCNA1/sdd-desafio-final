@@ -26,13 +26,26 @@ public record ItemResultado(
         Motivo motivo,
         Detalhes detalhes) {
 
-    /** Os valores monetários da saída têm 2 casas (D-007: o lançado, no mínimo 2). */
-    private static final BigDecimal ZERO = new BigDecimal("0.00");
+    /**
+     * Junta o item e a decisão sobre ele. Os campos do item que estavam ausentes
+     * ou inválidos continuam nulos.
+     */
+    public static ItemResultado de(Item item, Decisao decisao) {
+        return new ItemResultado(
+                item.posicao(),
+                item.id(),
+                item.categoriaNormalizada(),
+                item.valorLancado(),
+                item.valorConsiderado(),
+                decisao.valorAprovado(),
+                decisao.status(),
+                decisao.motivo(),
+                decisao.detalhes());
+    }
 
     /**
      * Item {@code DADO_INVALIDO} (RN-001): {@code recusado}, {@code valor_aprovado}
-     * 0,00, e a mensagem do motivo diz qual campo falhou. Os campos que estavam
-     * ausentes ou inválidos continuam nulos.
+     * 0,00, e a mensagem do motivo diz qual campo falhou.
      *
      * @throws IllegalArgumentException se o item for válido
      */
@@ -40,15 +53,6 @@ public record ItemResultado(
         if (item.valido()) {
             throw new IllegalArgumentException("O item " + item.posicao() + " é válido");
         }
-        return new ItemResultado(
-                item.posicao(),
-                item.id(),
-                item.categoriaNormalizada(),
-                item.valorLancado(),
-                item.valorConsiderado(),
-                ZERO,
-                Status.RECUSADO,
-                new Motivo(CodigoMotivo.DADO_INVALIDO, "RN-001", item.motivoInvalido()),
-                null);
+        return de(item, Decisao.dadoInvalido(item.motivoInvalido()));
     }
 }
