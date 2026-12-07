@@ -283,10 +283,11 @@ class SaidaResultadoTest {
         ItemResultado d002 = new ItemResultado(2, "d-002", "alimentacao", bd("38.00"), bd("38.00"), bd("0.00"),
                 Status.RECUSADO,
                 motivo(CodigoMotivo.LIMITE_DIARIO_ESGOTADO, "RN-010", "Limite diário de alimentação já consumido"),
-                null);
+                new Detalhes.LimiteDiario(bd("60.00"), false));
         ItemResultado d012 = new ItemResultado(3, "d-012", "alimentacao", bd("47.20"), bd("47.20"), bd("47.20"),
                 Status.APROVADO,
-                motivo(CodigoMotivo.DENTRO_DO_LIMITE, "RN-010", "Valor dentro do limite diário de 60,00"), null);
+                motivo(CodigoMotivo.DENTRO_DO_LIMITE, "RN-010", "Valor dentro do limite diário de 60,00"),
+                new Detalhes.LimiteDiario(bd("60.00"), false));
 
         String esperado = """
                 { "colaborador_id": "c-0417", "competencia": "2026-07", "total_reembolsavel": 107.20,
@@ -301,12 +302,14 @@ class SaidaResultadoTest {
                       "valor_lancado": 38.00, "valor_considerado": 38.00,
                       "valor_aprovado": 0.00, "status": "recusado",
                       "motivo": { "codigo": "LIMITE_DIARIO_ESGOTADO", "regra": "RN-010",
-                                  "mensagem": "Limite diário de alimentação já consumido" } },
+                                  "mensagem": "Limite diário de alimentação já consumido" },
+                      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
                     { "posicao": 3, "id": "d-012", "categoria": "alimentacao",
                       "valor_lancado": 47.20, "valor_considerado": 47.20,
                       "valor_aprovado": 47.20, "status": "aprovado",
                       "motivo": { "codigo": "DENTRO_DO_LIMITE", "regra": "RN-010",
-                                  "mensagem": "Valor dentro do limite diário de 60,00" } } ] }
+                                  "mensagem": "Valor dentro do limite diário de 60,00" },
+                      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } } ] }
                 """;
 
         String texto = serializar("107.20", d001, d002, d012);

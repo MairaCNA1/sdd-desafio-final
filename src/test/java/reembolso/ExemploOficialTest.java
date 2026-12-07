@@ -145,4 +145,40 @@ class ExemploOficialTest {
         assertEquals(5, resultado.itens().size());
         assertEquals(new BigDecimal("30.00"), resultado.totalReembolsavel());
     }
+
+    @Test
+    void calcular_reproduz_o_exemplo_da_secao_4_da_spec() {
+        // O exemplo da spec 1.4: três despesas de alimentação, em 03/07 e 18/07. O esperado é o JSON da spec.
+        String entrada = "{\"colaborador\": {\"id\": \"c-0417\"}, \"periodo\": {\"competencia\": \"2026-07\","
+                + " \"inicio\": \"2026-07-01\", \"fim\": \"2026-07-31\"}, \"despesas\": ["
+                + EntradaDeTeste.despesa("d-001", "2026-07-03", "alimentacao", "72.50") + ", "
+                + EntradaDeTeste.despesa("d-002", "2026-07-03", "alimentacao", "38.00") + ", "
+                + EntradaDeTeste.despesa("d-012", "2026-07-18", "alimentacao", "47.20") + "]}";
+        String esperado = """
+                { "colaborador_id": "c-0417", "competencia": "2026-07", "total_reembolsavel": 107.20,
+                  "itens": [
+                    { "posicao": 1, "id": "d-001", "categoria": "alimentacao",
+                      "valor_lancado": 72.50, "valor_considerado": 72.50,
+                      "valor_aprovado": 60.00, "status": "aprovado_parcial",
+                      "motivo": { "codigo": "LIMITE_DIARIO", "regra": "RN-010",
+                                  "mensagem": "Excedente de 12,50 cortado ao limite diário de 60,00" },
+                      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
+                    { "posicao": 2, "id": "d-002", "categoria": "alimentacao",
+                      "valor_lancado": 38.00, "valor_considerado": 38.00,
+                      "valor_aprovado": 0.00, "status": "recusado",
+                      "motivo": { "codigo": "LIMITE_DIARIO_ESGOTADO", "regra": "RN-010",
+                                  "mensagem": "Limite diário de alimentação já consumido" },
+                      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
+                    { "posicao": 3, "id": "d-012", "categoria": "alimentacao",
+                      "valor_lancado": 47.20, "valor_considerado": 47.20,
+                      "valor_aprovado": 47.20, "status": "aprovado",
+                      "motivo": { "codigo": "DENTRO_DO_LIMITE", "regra": "RN-010",
+                                  "mensagem": "Valor dentro do limite diário de 60,00" },
+                      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } } ] }
+                """;
+
+        String saida = SerializadorResultado.serializar(new Motor().calcular(LeitorJson.ler(entrada)));
+
+        assertEquals(LeitorJson.ler(esperado), LeitorJson.ler(saida), saida);
+    }
 }
