@@ -1,5 +1,7 @@
 package reembolso;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,6 +30,34 @@ public final class Motor {
     /** O motor com etapas escolhidas, para os testes da ordem do pipeline. */
     Motor(List<Etapa> etapas) {
         this.etapas = List.copyOf(etapas);
+    }
+
+    /**
+     * O cálculo completo, da árvore de entrada já lida ao resultado (spec, seção 8):
+     * valida a estrutura (erro estrutural aborta com {@link ErroEstrutural}), valida os
+     * itens (etapa 0), aplica as etapas e soma o total (RN-012). Não faz I/O (DT-002).
+     *
+     * @param raiz a árvore do JSON de entrada
+     * @return o resultado, com um item por despesa, na ordem da entrada
+     * @throws ErroEstrutural se a entrada tem erro estrutural (RN-001); nenhum resultado é produzido
+     */
+    public ResultadoCalculo calcular(JsonNode raiz) {
+        Periodo periodo = ValidadorEntrada.validarEstrutura(raiz);
+        String colaboradorId = ValidadorEntrada.lerColaboradorId(raiz);
+        List<Item> itens = ValidadorEntrada.validarItens(raiz.get("despesas"));
+
+        Contexto contexto = avaliar(periodo, itens);
+
+        List<ItemResultado> resultados = new ArrayList<>();
+        for (int i = 0; i < itens.size(); i++) {
+            Decisao decisao = contexto.decisao(i);
+            if (decisao == null) {
+                throw new IllegalStateException(
+                        "O item " + itens.get(i).posicao() + " terminou sem decisão: toda despesa precisa de um motivo");
+            }
+            resultados.add(ItemResultado.de(itens.get(i), decisao));
+        }
+        return ResultadoCalculo.de(colaboradorId, periodo.competencia(), resultados);
     }
 
     /**
