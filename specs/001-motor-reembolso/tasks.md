@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; próxima: T-021)
+**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; próxima: fase 5 (envelope do Dia 2))
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -150,11 +150,11 @@
   - **Aceite:** os comandos do README (`mvn package` e `java -jar target/reembolso.jar calcular ...`), copiados literalmente num diretório limpo, rodam o exemplo oficial e os testes com sucesso. O resultado da execução é registrado na sessão.
   - **Commit:** `744d138`
 
-- [ ] **T-021** — Fechamento: cobertura e rastreabilidade
+- [x] **T-021** — Fechamento: cobertura e rastreabilidade
   - **Atende:** todas as RN e AMB
   - **Depende de:** T-001 a T-020
   - **Aceite:** a tabela "Cobertura" abaixo está preenchida com os hashes e nomes reais de testes, toda RN tem pelo menos um teste, e `mvn test` passa na suíte completa.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `891344c`
 
 ---
 
@@ -187,25 +187,43 @@ Caminho crítico: T-001 → T-002 → T-004 → T-007 → T-009 → T-010 → T-
 
 ## Cobertura
 
-Preencha ao fechar cada fase. É a sua própria checagem de rastreabilidade — e é
-exatamente a matriz que a correção vai montar. Os testes abaixo são os **planejados**:
-nenhum foi escrito nem executado ainda.
+Preenchida no fechamento (T-021). É a rastreabilidade de cada regra da spec até as
+tasks, os commits e os testes que de fato existem e passam. Os nomes dos testes
+citados são reais (conferidos contra o código em 2026-12-07); a lista completa de
+cada task está no campo **Aceite** dela.
 
-| Regra da spec | Task | Testes planejados (classe e prefixo) |
-|---|---|---|
-| RN-001 / AMB-015 | T-003, T-004 | `Rn001ValidacaoTest` · `rn001_*` |
-| RN-002 / AMB-008 | T-002 | `Rn002ArredondamentoTest` · `rn002_*` |
-| RN-003 / AMB-010 | T-005 | `Rn003CategoriaTest` · `rn003_*` |
-| RN-004 / AMB-011 | T-007 | `Rn004EstornoTest` · `rn004_*` |
-| RN-005 / AMB-010 | T-008 | `Rn005CategoriaForaTest` · `rn005_*` |
-| RN-006 / AMB-007 | T-009 | `Rn006PeriodoTest` · `rn006_*` |
-| RN-007 / AMB-005, AMB-006 | T-010 | `Rn007NotaFiscalTest` · `rn007_*` |
-| RN-008 / AMB-004 | T-011 | `Rn008DuplicataTest` · `rn008_*` |
-| RN-009 / AMB-009 | T-013 | `Rn009ViagemTest` · `rn009_*` |
-| RN-010 / AMB-001, AMB-002 | T-014 | `Rn010LimiteDiarioTest` · `rn010_*` |
-| RN-011 / AMB-003 | T-012, T-015 | `Rn011HospedagemTest` · `rn011_*` |
-| RN-012 / AMB-014 | T-016 | `Rn012TotalTest` · `rn012_*` |
-| RN-013 / AMB-012 | T-018 | `Rn013DiaDaSemanaTest` · `rn013_*` |
-| AMB-013 (ordem das regras) | T-007, T-010, T-017 | `secao8_*`, `rn007_fora_do_periodo_*`, `exemplo_oficial_*` |
-| Seção 4 (saída) | T-006, T-019 | `saida_*`, `cli_*` |
-| D-004 (P1 a P5) | T-004, T-006, T-010, T-014 | ver as tasks |
+| Regra da spec | Tasks (commit) | Classe de teste · nº de testes | Exemplos de testes reais |
+|---|---|---|---|
+| RN-001 / AMB-015 | T-003 (`1b15bf3`), T-004 (`9f011fb`) | `Rn001ValidacaoTest` · 43 | `rn001_arquivo_malformado_aborta`, `rn001_periodo_ausente_aborta` |
+| RN-002 / AMB-008 | T-002 (`27913be`) | `Rn002ArredondamentoTest` · 5 | `rn002_*` (33,333 → 33,33; 10,005 → 10,01; 100,004 → 100,00) |
+| RN-003 / AMB-010 | T-005 (`2cf0e23`) | `Rn003CategoriaTest` · 10 | `rn003_*` (maiúsculas e espaços; acento não é reconhecido) |
+| RN-004 / AMB-011 | T-007 (`e4a1477`) | `Rn004EstornoTest` · 5 | `rn004_estorno_nao_afeta_total_nem_limite` |
+| RN-005 / AMB-010 | T-008 (`d929c11`) | `Rn005CategoriaForaTest` · 8 | `rn005_item_recusado_pela_categoria_nao_segue_para_as_proximas_etapas` |
+| RN-006 / AMB-007 | T-009 (`c4e9732`) | `Rn006PeriodoTest` · 11 | `rn006_d014_em_31_07_e_aceito`, `rn006_data_igual_ao_inicio_e_aceita` |
+| RN-007 / AMB-005, AMB-006 | T-010 (`12fb97d`) | `Rn007NotaFiscalTest` · 12 | `rn007_d003_100_00_sem_nota_segue`, `rn007_d004_100_01_sem_nota_e_recusado` |
+| RN-008 / AMB-004 | T-011 (`6b1b899`) | `Rn008DuplicataTest` · 16 | `rn008_d007_e_duplicata_de_d006`, `rn008_tres_copias_mantem_so_a_primeira` |
+| RN-009 / AMB-009 | T-013 (`ab77e64`) | `Rn009ViagemTest` · 15 | `rn009_d010_cobre_14_e_15_de_julho`, `rn009_numero_enorme_de_diarias_nao_enumera_dias` |
+| RN-010 / AMB-001, AMB-002 | T-014 (`d804ddc`) | `Rn010LimiteDiarioTest` · 24 | `rn010_amb002_d001_60_e_d002_zero`, `rn010_d011_em_dia_de_viagem_limite_90` |
+| RN-011 / AMB-003 | T-012 (`1b576f0`), T-015 (`c4828fb`) | `Rn011HospedagemTest` · 32 | `rn011_0_noites_e_2_diarias_vale_1`, `rn011_3_diarias_por_800_paga_750` |
+| RN-012 / AMB-014 | T-016 (`ed7bfdc`) | `Rn012TotalTest` · 8 | `rn012_total_soma_so_valores_aprovados`, `rn012_total_de_lista_vazia_e_zero` |
+| RN-013 / AMB-012 | T-018 (`ef26253`) | `Rn013DiaDaSemanaTest` · 4 | `rn013_d012_sabado_e_plantao_nao_muda_o_calculo` |
+| AMB-013 (ordem das regras) | T-007 (`e4a1477`), T-010 (`12fb97d`), T-017 (`4025707`) | `Secao8OrdemTest` · 6, `ExemploOficialTest` · 10 | `rn007_fora_do_periodo_e_sem_nota_recebe_fora_do_periodo`, `exemplo_oficial_resultado_por_item` |
+| Seção 4 (saída) e RN-012 (total 815,43) | T-006 (`ae7503b`), T-017 (`4025707`), T-019 (`820bf55`) | `SaidaResultadoTest` · 18, `CliCalcularTest` · 12, `ExemploOficialTest` · 10 | `saida_reproduz_o_exemplo_da_spec`, `exemplo_oficial_total_815_43`, `cli_calcular_exemplo_oficial_grava_resultado` |
+| Seção 7 (casos de borda) | T-018 (`ef26253`) | `Secao7BordaTest` · 10 | `secao7_itens_invalidos_nao_derrubam_o_calculo_dos_demais`, `secao7_mensagem_da_duplicata_cita_o_id_mantido` |
+| Seção 9 (critérios de aceite) | T-017 (`4025707`), T-019 (`820bf55`) | `ExemploOficialTest` · 10, `CliCalcularTest` · 12 | `exemplo_oficial_ordem_e_posicao_dos_itens`, `cli_erro_estrutural_sai_com_codigo_1_e_nao_cria_arquivo` |
+| D-004 (P1 a P5) | T-004, T-006, T-010, T-014 | ver as tasks | `rn007_*`, `rn010_*`, `saida_*` |
+| D-007 (`valor_lancado`) | T-006 (`ae7503b`) | `SaidaResultadoTest` | `saida_valor_lancado_preserva_o_original_com_no_minimo_duas_casas` |
+| D-008 (`detalhes`) | T-014 (`d804ddc`), T-015 (`c4828fb`) | `Rn010LimiteDiarioTest`, `Rn011HospedagemTest` | `rn010_detalhes_em_aprovado_parcial_e_esgotado`, `rn011_detalhes_trazem_teto_e_diarias_no_pago_inteiro_e_no_parcial` |
+| Infraestrutura e política v3 | T-001 (`7d91230`), T-002 (`27913be`) | `InfraTest` · 2, `PoliticaTest` · 3 | `infra_ajuda_lista_o_subcomando_calcular_e_termina_com_zero`, `politica_v3_limites_conforme_a_spec` |
+| README (DP-D) | T-020 (`744d138`) | verificação manual, sem teste automático | `mvn package` e `java -jar target/reembolso.jar calcular ...` rodados literalmente em um clone limpo (253 testes, total 815.43) |
+
+### Verificação do fechamento
+
+Feita em 2026-12-07, com Java 21 (Corretto 21.0.12.1) e Maven 3.9.11:
+
+- **`mvn test` e `mvn package`:** 254 testes, 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS`.
+- **Toda RN tem teste:** RN-001 a RN-013 têm, ao todo, 193 testes com o prefixo `rnNNN_`, e nenhuma está sem teste.
+- **Aceites das tasks:** os 117 nomes de teste citados nos campos **Aceite** das tasks existem no código. Nenhum está sem método correspondente.
+- **Exemplo oficial:** os 14 itens batem com a tabela da seção 9 da spec (status, valor aprovado e código de motivo), o total é 815,43, e o motor reproduz o exemplo da seção 4 (total 107,20) com os `detalhes` da spec 1.4.
+- **Comando `calcular`:** o jar real grava o resultado do exemplo oficial (total 815.43) e produz o mesmo arquivo com a codificação padrão forçada para Cp1252.
+- **Limite da evidência:** os testes são do próprio projeto. O conjunto oculto do instrutor não foi executado.
