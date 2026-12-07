@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 1.2 · **Baseado na spec:** 1.3 · **Status:** proposta revisada, sem pendências em aberto (DP-A resolvida em 2026-12-07)
+**Versão:** 1.3 · **Baseado na spec:** 1.4 · **Status:** proposta revisada, sem pendências em aberto (DP-A resolvida em 2026-12-07)
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se
@@ -68,7 +68,7 @@ Pacote `reembolso`, em `src/main/java`:
 ## 3. Modelo de dados
 
 - **Item (uma despesa):** posição na lista (a partir de 1), `id`, categoria original e normalizada, data, descrição, fornecedor, valor lançado, valor considerado, indicador de nota, e a marca de inválido com a mensagem do campo que falhou.
-- **Decisão do item:** `Status` (enum), `valor_aprovado`, `Motivo` (código, regra e mensagem) e detalhes. Um item sem decisão está "em avaliação".
+- **Decisão do item:** `Status` (enum), `valor_aprovado`, `Motivo` (código, regra e mensagem) e detalhes. Um item sem decisão está "em avaliação". Os detalhes (limite aplicado e dia de viagem, ou teto e diárias) são preenchidos pelas etapas de limite em todo item que chega a elas, inclusive o pago por inteiro e o recusado por limite esgotado (D-008). Os demais itens ficam sem detalhes.
 - **Período:** competência, início e fim.
 - **Contexto de execução:** período, `colaborador_id` e a cobertura de viagem.
 - **Valores monetários:** sempre `BigDecimal`, com escala 2 depois da etapa 1. Nunca `double`. O valor lançado guarda a escala original, e a serialização o completa até 2 casas (DT-005, D-007).

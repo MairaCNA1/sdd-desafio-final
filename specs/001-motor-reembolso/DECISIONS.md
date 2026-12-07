@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-008 — `detalhes` sai em todo item que chega aos limites · 2026-12-07
+
+**Gatilho:** ao começar a T-014 (limite diário), encontrei um conflito dentro da seção 4. A tabela de campos dizia que `itens[].detalhes` existe "quando aplicável", com o conteúdo para cada categoria. O exemplo JSON da mesma seção só trazia `detalhes` no d-001 (`aprovado_parcial`) e o omitia no d-002 (`LIMITE_DIARIO_ESGOTADO`) e no d-012 (`DENTRO_DO_LIMITE`). A implementação foi parada e a pergunta foi feita ao usuário, com as alternativas A (sempre que o item passa pelos limites), B (só no `aprovado_parcial`) e C (outro critério). O usuário escolheu a A.
+
+**O que mudou na spec** (versão 1.3 → 1.4):
+- **Seção 4:** `itens[].detalhes` está presente em todo item de alimentação, transporte ou hospedagem que chega às regras de limite, seja `aprovado`, `aprovado_parcial` ou `recusado` por `LIMITE_DIARIO_ESGOTADO`. Fica ausente no item recusado ou ignorado antes dessas regras.
+- **Seção 4, exemplo:** o d-002 e o d-012 ganharam `detalhes` (`limite_aplicado` 60,00 e `dia_de_viagem` falso).
+- **Seção 7:** duas linhas novas de casos de borda, uma para o item com detalhes e outra para o item sem detalhes.
+
+**O que mudou no plano** (versão 1.2 → 1.3): uma frase no modelo de dados, dizendo que as etapas de limite preenchem os detalhes em todo item que chega a elas.
+
+**Por quê:** os detalhes são a parte da justificativa que mostra o limite que valeu e se o dia era de viagem. Omiti-los no item pago por inteiro esconderia, por exemplo, que o d-011 foi avaliado com o limite de 90,00. O enunciado pede que cada decisão seja justificada (AMB-014).
+
+**O que isso invalidou:** nada. Não há código das T-014 e T-015. O serializador (T-006) já escreve os detalhes quando existem.
+
+**Tasks afetadas:** T-014 e T-015, que passam a testar os detalhes nos três tipos de resultado.
+
+**Custo:** quatro arquivos de documentação tocados (`spec.md`, `plan.md`, `tasks.md` e `DECISIONS.md`) e uma pergunta ao usuário.
+
+---
+
 ## D-007 — `valor_lancado` preserva o original, com no mínimo 2 casas · 2026-12-07
 
 **Gatilho:** ao começar a T-006 (estrutura e serialização do resultado), encontrei um conflito. A spec dizia que `valor_lancado` é o "valor original" e que só o `total_reembolsavel` tem "2 casas". O plano (DT-005) e o teste previsto para a T-006 partiam de que todos os valores saem com 2 casas. A diferença aparece no d-011 (33,333) e em entradas como `100` ou `72,5`. A implementação foi parada e a pergunta foi feita ao usuário, com três alternativas: A (exatamente como lido), B (sempre 2 casas, arredondado) e C (original, com no mínimo 2 casas). O usuário escolheu a C.

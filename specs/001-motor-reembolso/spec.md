@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 1.3 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-07
+**Versão:** 1.4 · **Status:** decisões aprovadas, em revisão final do texto · **Última alteração:** 2026-12-07
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui cita linguagem, biblioteca, classe, função ou estrutura de pastas.
@@ -65,7 +65,7 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 | `itens[].valor_aprovado` | Valor reembolsável do item |
 | `itens[].status` | `aprovado`, `aprovado_parcial`, `recusado` ou `ignorado` |
 | `itens[].motivo` | Sempre presente: `codigo`, `mensagem` e `regra` |
-| `itens[].detalhes` | Quando aplicável. Alimentação e transporte: `limite_aplicado` (o limite do dia: 60,00 ou 80,00, e 90,00 ou 120,00 em dia de viagem) e `dia_de_viagem`. Hospedagem: `limite_aplicado` (o teto, N × 250,00) e `diarias_consideradas` (o N) |
+| `itens[].detalhes` | Presente em todo item de alimentação, transporte ou hospedagem que chega às regras de limite (RN-010 e RN-011), seja `aprovado`, `aprovado_parcial` ou `recusado` por `LIMITE_DIARIO_ESGOTADO`. Ausente no item recusado ou ignorado antes dessas regras (RN-001 e RN-004 a RN-008). Alimentação e transporte: `limite_aplicado` (o limite do dia: 60,00 ou 80,00, e 90,00 ou 120,00 em dia de viagem) e `dia_de_viagem`. Hospedagem: `limite_aplicado` (o teto, N × 250,00) e `diarias_consideradas` (o N) |
 
 **Status:**
 - `aprovado`: o aprovado é igual ao considerado (inclusive 0,00 para valor zero).
@@ -104,12 +104,14 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
       "valor_lancado": 38.00, "valor_considerado": 38.00,
       "valor_aprovado": 0.00, "status": "recusado",
       "motivo": { "codigo": "LIMITE_DIARIO_ESGOTADO", "regra": "RN-010",
-                  "mensagem": "Limite diário de alimentação já consumido" } },
+                  "mensagem": "Limite diário de alimentação já consumido" },
+      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
     { "posicao": 3, "id": "d-012", "categoria": "alimentacao",
       "valor_lancado": 47.20, "valor_considerado": 47.20,
       "valor_aprovado": 47.20, "status": "aprovado",
       "motivo": { "codigo": "DENTRO_DO_LIMITE", "regra": "RN-010",
-                  "mensagem": "Valor dentro do limite diário de 60,00" } } ] }
+                  "mensagem": "Valor dentro do limite diário de 60,00" },
+      "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } } ] }
 ```
 
 ## 5. Regras de negócio
@@ -299,6 +301,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | `inicio` ou `fim` vazios, ou `periodo` nulo | Erro estrutural, aborta | RN-001 |
 | `valor` 33,333 (d-011) | `valor_lancado` 33,333 (o original) e `valor_considerado` 33,33 | RN-002, Seção 4 |
 | `valor` inteiro (100) ou com 1 casa (72,5) | `valor_lancado` sai 100,00 e 72,50 (no mínimo 2 casas) | Seção 4 |
+| Item pago por inteiro, ou recusado por limite esgotado | Sai com `detalhes` (limite aplicado e dia de viagem, ou teto e diárias) | RN-010, RN-011, Seção 4 |
+| Item recusado ou ignorado antes dos limites (por exemplo, sem nota ou duplicata) | Sai sem `detalhes` | RN-004 a RN-008, Seção 4 |
 
 ## 8. Ordem de aplicação das regras
 
