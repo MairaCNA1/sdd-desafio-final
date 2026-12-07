@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; próxima: T-015)
+**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; próxima: T-016)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -110,11 +110,11 @@
   - **Aceite:** `rn010_amb002_d001_60_e_d002_zero`, `rn010_d003_transporte_80`, `rn010_d014_61_corta_para_60`, `rn010_d011_em_dia_de_viagem_limite_90`, `rn010_d006_54_90_integral`, `rn010_d012_47_20_integral`, `rn010_valor_igual_ao_saldo_e_pago_inteiro`, `rn010_transporte_em_viagem_limite_120`, `rn010_item_recusado_nao_consome_limite_150_sem_nota_e_50`, `rn010_valor_zero_com_saldo_esgotado_e_aprovado`, `rn010_detalhes_em_aprovado_parcial_e_esgotado` (D-008: `limite_aplicado` e `dia_de_viagem` nos três resultados), `rn010_item_recusado_antes_nao_tem_detalhes`.
   - **Commit:** `d804ddc`
 
-- [ ] **T-015** — Teto de hospedagem
+- [x] **T-015** — Teto de hospedagem
   - **Atende:** RN-011 (teto), AMB-003, D-008
   - **Depende de:** T-012, T-010
   - **Aceite:** `rn011_d010_480_com_2_diarias_pago_inteiro`, `rn011_duas_diarias_por_extenso_paga_250`, `rn011_3_diarias_por_800_paga_750`, `rn011_duas_hospedagens_no_mesmo_dia_tem_teto_proprio`, `rn011_hospedagem_em_viagem_nao_amplia_o_teto`, `rn011_numero_enorme_de_diarias_paga_o_valor_integral`, `rn011_detalhes_trazem_teto_e_diarias_no_pago_inteiro_e_no_parcial` (D-008).
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `c4828fb`
 
 - [ ] **T-016** — Total reembolsável
   - **Atende:** RN-012, AMB-014
