@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; próxima: T-020)
+**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; próxima: T-021)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -144,11 +144,11 @@
   - **Aceite:** `cli_calcular_exemplo_oficial_grava_resultado`, `cli_erro_estrutural_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_arquivo_de_entrada_inexistente_falha`, `cli_json_ilegivel_falha_sem_criar_arquivo`, `cli_le_e_grava_em_utf8_com_acentos`.
   - **Commit:** `820bf55`
 
-- [ ] **T-020** — README do projeto
+- [x] **T-020** — README do projeto
   - **Atende:** rubrica (README que permite rodar), DP-D
   - **Depende de:** T-019
   - **Aceite:** os comandos do README (`mvn package` e `java -jar target/reembolso.jar calcular ...`), copiados literalmente num diretório limpo, rodam o exemplo oficial e os testes com sucesso. O resultado da execução é registrado na sessão.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `744d138`
 
 - [ ] **T-021** — Fechamento: cobertura e rastreabilidade
   - **Atende:** todas as RN e AMB
