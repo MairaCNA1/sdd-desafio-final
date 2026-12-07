@@ -1,0 +1,41 @@
+package reembolso;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+/**
+ * Uma despesa da entrada, depois da validação (RN-001). Os campos que não
+ * puderam ser lidos (ausentes ou inválidos) ficam nulos, cada um de forma
+ * independente: um item sem {@code id} continua com o {@code valorLancado}, se
+ * o valor era válido (spec, RN-001).
+ *
+ * @param posicao posição na lista de entrada, a partir de 1
+ * @param id identificação; nulo se ausente ou inválida
+ * @param categoria categoria como veio na entrada; nula se ausente ou não for
+ *     texto. A normalização (RN-003) é feita na T-005
+ * @param data data da despesa; nula se ausente ou inválida
+ * @param descricao descrição; vazia ("") se ausente ou vazia, nunca nula
+ * @param fornecedor fornecedor; nulo se ausente ou vazio (RN-008: nunca é duplicata)
+ * @param valorLancado valor original, em decimal exato; nulo se ausente ou inválido
+ * @param valorConsiderado valor lançado arredondado a 2 casas (RN-002); nulo
+ *     se o valor lançado é nulo
+ * @param temNotaFiscal indicador de nota fiscal; falso se ausente
+ * @param motivoInvalido mensagem do primeiro campo que falhou; nulo se o item é válido
+ */
+public record Item(
+        int posicao,
+        String id,
+        String categoria,
+        LocalDate data,
+        String descricao,
+        String fornecedor,
+        BigDecimal valorLancado,
+        BigDecimal valorConsiderado,
+        boolean temNotaFiscal,
+        String motivoInvalido) {
+
+    /** Um item inválido ({@code DADO_INVALIDO}) não entra em nenhum cálculo. */
+    public boolean valido() {
+        return motivoInvalido == null;
+    }
+}
