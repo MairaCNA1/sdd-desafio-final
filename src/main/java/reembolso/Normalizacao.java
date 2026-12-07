@@ -2,11 +2,11 @@ package reembolso;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Locale;
 
 /**
- * Normalização dos dados de entrada (etapa 1 da spec, seção 8).
- * Nesta task (T-002) só existe o arredondamento da RN-002; a categoria (RN-003)
- * entra na T-005.
+ * Normalização dos dados de entrada (etapa 1 da spec, seção 8): o
+ * arredondamento do valor (RN-002) e a normalização da categoria (RN-003).
  */
 public final class Normalizacao {
 
@@ -22,5 +22,15 @@ public final class Normalizacao {
      */
     public static BigDecimal arredondar(BigDecimal valorLancado) {
         return valorLancado.setScale(CASAS_DECIMAIS, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * RN-003: a categoria é comparada ignorando maiúsculas e espaços nas pontas,
+     * e nada além disso. Não remove acentos, não troca separadores e não
+     * reconhece sinônimos (AMB-010). A conversão para minúsculas não depende do
+     * idioma da máquina.
+     */
+    public static String normalizarCategoria(String categoria) {
+        return categoria.strip().toLowerCase(Locale.ROOT);
     }
 }

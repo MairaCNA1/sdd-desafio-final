@@ -134,7 +134,7 @@ public final class ValidadorEntrada {
     private static Item validarItem(int posicao, JsonNode elemento) {
         // Elemento que não é um objeto: item inválido com todos os campos nulos.
         if (elemento == null || !elemento.isObject()) {
-            return new Item(posicao, null, null, null, "", null, null, null, false,
+            return new Item(posicao, null, null, null, null, "", null, null, null, false,
                     "Item inválido: o elemento da lista de despesas não é um objeto");
         }
 
@@ -160,7 +160,9 @@ public final class ValidadorEntrada {
         // tem_nota_fiscal: opcional (ausente = falso). null ou diferente de verdadeiro/falso invalida.
         boolean temNotaFiscal = lerNotaFiscal(elemento.get("tem_nota_fiscal"), falhas);
 
-        return new Item(posicao, id, categoria, data, descricao == null ? "" : descricao,
+        String categoriaNormalizada = categoria == null ? null : Normalizacao.normalizarCategoria(categoria);
+
+        return new Item(posicao, id, categoria, categoriaNormalizada, data, descricao == null ? "" : descricao,
                 fornecedor, valorLancado, valorConsiderado, temNotaFiscal, falhas.primeira);
     }
 

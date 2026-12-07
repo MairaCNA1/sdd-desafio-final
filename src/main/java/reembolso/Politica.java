@@ -34,4 +34,15 @@ public final class Politica {
 
     private Politica() {
     }
+
+    /**
+     * Diz se a categoria, já normalizada ({@link Normalizacao#normalizarCategoria}),
+     * é uma das reconhecidas pela política (RN-003). A recusa das demais, com o
+     * código {@code CATEGORIA_FORA_DA_POLITICA}, é a RN-005.
+     */
+    public static boolean categoriaReconhecida(String categoriaNormalizada) {
+        return CATEGORIA_ALIMENTACAO.equals(categoriaNormalizada)
+                || CATEGORIA_TRANSPORTE.equals(categoriaNormalizada)
+                || CATEGORIA_HOSPEDAGEM.equals(categoriaNormalizada);
+    }
 }

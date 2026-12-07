@@ -11,8 +11,9 @@ import java.time.LocalDate;
  *
  * @param posicao posição na lista de entrada, a partir de 1
  * @param id identificação; nulo se ausente ou inválida
- * @param categoria categoria como veio na entrada; nula se ausente ou não for
- *     texto. A normalização (RN-003) é feita na T-005
+ * @param categoria categoria como veio na entrada; nula se ausente ou não for texto
+ * @param categoriaNormalizada categoria sem maiúsculas e sem espaços nas pontas
+ *     (RN-003); nula se a categoria é nula. Também existe em item inválido
  * @param data data da despesa; nula se ausente ou inválida
  * @param descricao descrição; vazia ("") se ausente ou vazia, nunca nula
  * @param fornecedor fornecedor; nulo se ausente ou vazio (RN-008: nunca é duplicata)
@@ -26,6 +27,7 @@ public record Item(
         int posicao,
         String id,
         String categoria,
+        String categoriaNormalizada,
         LocalDate data,
         String descricao,
         String fornecedor,
