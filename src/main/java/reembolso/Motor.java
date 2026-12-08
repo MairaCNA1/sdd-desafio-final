@@ -85,7 +85,8 @@ public final class Motor {
             }
             resultados.add(ItemResultado.de(contexto.itens().get(i), decisao));
         }
-        return ResultadoCalculo.de(colaboradorId, periodo.competencia(), resultados);
+        return ResultadoCalculo.de(colaboradorId, periodo.competencia(), PoliticaAplicada.de(politica, tabela),
+                resultados);
     }
 
     /**

@@ -23,9 +23,10 @@ import java.math.RoundingMode;
  *   <li>Os números são números JSON, em notação simples (nunca {@code 1E+3}) e
  *       com os zeros finais preservados.</li>
  *   <li>{@code valor_considerado}, {@code valor_aprovado}, {@code total_reembolsavel}
- *       e {@code limite_aplicado} saem com 2 casas.</li>
- *   <li>{@code valor_lancado} sai com o valor original, sem arredondar, e com no
- *       mínimo 2 casas.</li>
+ *       e {@code limite_aplicado} saem com 2 casas, em reais.</li>
+ *   <li>{@code valor_lancado} sai com o valor original, na moeda da despesa, sem arredondar, e
+ *       com no mínimo 2 casas. {@code taxa_aplicada} sai como foi lida, com no mínimo 2 casas.</li>
+ *   <li>{@code politica_aplicada} traz a versão, a vigência, o centro de custo e a origem da tabela.</li>
  *   <li>Os campos ausentes saem como {@code null}. {@code detalhes} é omitido
  *       quando não há.</li>
  * </ul>
@@ -69,6 +70,7 @@ public final class SerializadorResultado {
         raiz.put("colaborador_id", resultado.colaboradorId());
         raiz.put("competencia", resultado.competencia().toString());
         raiz.set("total_reembolsavel", dinheiro(resultado.totalReembolsavel()));
+        raiz.set("politica_aplicada", politicaParaJson(resultado.politicaAplicada()));
 
         ArrayNode itens = raiz.putArray("itens");
         for (ItemResultado item : resultado.itens()) {
@@ -82,12 +84,23 @@ public final class SerializadorResultado {
         }
     }
 
+    private static ObjectNode politicaParaJson(PoliticaAplicada politica) {
+        ObjectNode no = FABRICA.objectNode();
+        no.put("versao", politica.versao());
+        no.put("vigencia", politica.vigencia());
+        no.put("centro_custo", politica.centroCusto());
+        no.put("origem", politica.origem().texto());
+        return no;
+    }
+
     private static ObjectNode itemParaJson(ItemResultado item) {
         ObjectNode no = FABRICA.objectNode();
         no.put("posicao", item.posicao());
         no.put("id", item.id());
         no.put("categoria", item.categoria());
         no.set("valor_lancado", valorLancado(item.valorLancado()));
+        no.put("moeda", item.moeda());
+        no.set("taxa_aplicada", valorLancado(item.taxaAplicada()));
         no.set("valor_considerado", dinheiro(item.valorConsiderado()));
         no.set("valor_aprovado", dinheiro(item.valorAprovado()));
         no.put("status", item.status().codigo());
@@ -126,7 +139,7 @@ public final class SerializadorResultado {
         return DecimalNode.valueOf(valor.setScale(CASAS, RoundingMode.UNNECESSARY));
     }
 
-    /** Valor original, completado com zeros até 2 casas, sem arredondar (D-007). */
+    /** Valor original (ou taxa), completado com zeros até 2 casas, sem arredondar (D-007). */
     private static JsonNode valorLancado(BigDecimal valor) {
         if (valor == null) {
             return FABRICA.nullNode();

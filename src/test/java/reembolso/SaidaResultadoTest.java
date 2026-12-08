@@ -291,34 +291,42 @@ class SaidaResultadoTest {
 
         String esperado = """
                 { "colaborador_id": "c-0417", "competencia": "2026-07", "total_reembolsavel": 107.20,
+                  "politica_aplicada": { "versao": "v4", "vigencia": "2026-07-01", "centro_custo": null,
+                                         "origem": "padrao" },
                   "itens": [
                     { "posicao": 1, "id": "d-001", "categoria": "alimentacao",
-                      "valor_lancado": 72.50, "valor_considerado": 72.50,
+                      "valor_lancado": 72.50, "moeda": "BRL", "taxa_aplicada": 1.00, "valor_considerado": 72.50,
                       "valor_aprovado": 60.00, "status": "aprovado_parcial",
                       "motivo": { "codigo": "LIMITE_DIARIO", "regra": "RN-010",
                                   "mensagem": "Excedente de 12,50 cortado ao limite diário de 60,00" },
                       "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
                     { "posicao": 2, "id": "d-002", "categoria": "alimentacao",
-                      "valor_lancado": 38.00, "valor_considerado": 38.00,
+                      "valor_lancado": 38.00, "moeda": "BRL", "taxa_aplicada": 1.00, "valor_considerado": 38.00,
                       "valor_aprovado": 0.00, "status": "recusado",
                       "motivo": { "codigo": "LIMITE_DIARIO_ESGOTADO", "regra": "RN-010",
                                   "mensagem": "Limite diário de alimentação já consumido" },
                       "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } },
                     { "posicao": 3, "id": "d-012", "categoria": "alimentacao",
-                      "valor_lancado": 47.20, "valor_considerado": 47.20,
+                      "valor_lancado": 47.20, "moeda": "BRL", "taxa_aplicada": 1.00, "valor_considerado": 47.20,
                       "valor_aprovado": 47.20, "status": "aprovado",
                       "motivo": { "codigo": "DENTRO_DO_LIMITE", "regra": "RN-010",
                                   "mensagem": "Valor dentro do limite diário de 60,00" },
                       "detalhes": { "limite_aplicado": 60.00, "dia_de_viagem": false } } ] }
                 """;
 
-        String texto = serializar("107.20", d001, d002, d012);
+        String texto = SerializadorResultado.serializar(new ResultadoCalculo("c-0417", JULHO, bd("107.20"),
+                new PoliticaAplicada("v4", "2026-07-01", null, PoliticaReembolso.Origem.PADRAO),
+                Arrays.asList(d001, d002, d012)));
 
         assertEquals(lerSaida(esperado), lerSaida(texto), texto);
         // A ordem dos campos também segue a spec.
         assertTrue(texto.indexOf("\"colaborador_id\"") < texto.indexOf("\"competencia\""));
         assertTrue(texto.indexOf("\"competencia\"") < texto.indexOf("\"total_reembolsavel\""));
-        assertTrue(texto.indexOf("\"total_reembolsavel\"") < texto.indexOf("\"itens\""));
+        assertTrue(texto.indexOf("\"total_reembolsavel\"") < texto.indexOf("\"politica_aplicada\""));
+        assertTrue(texto.indexOf("\"politica_aplicada\"") < texto.indexOf("\"itens\""));
+        assertTrue(texto.indexOf("\"valor_lancado\"") < texto.indexOf("\"moeda\""));
+        assertTrue(texto.indexOf("\"moeda\"") < texto.indexOf("\"taxa_aplicada\""));
+        assertTrue(texto.indexOf("\"taxa_aplicada\"") < texto.indexOf("\"valor_considerado\""));
     }
 
     @Test
