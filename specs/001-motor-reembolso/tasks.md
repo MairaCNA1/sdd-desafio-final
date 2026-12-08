@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 1.4 · **Plano:** 1.3 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; próxima: fase 5 (envelope do Dia 2))
+**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; fase 5 (envelope do Dia 2, spec 2.0) planejada: T-022 a T-033 abertas, nenhuma iniciada)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -158,10 +158,106 @@
 
 ---
 
-## Fase 5 — Envelope (criar no Dia 2)
+## Fase 5 — Envelope do Dia 2 (spec 2.0: política por centro de custo e moeda)
 
-<Novas tasks a partir da mudança de requisito. Numeração continua de onde parou —
-não reinicie e não renumere as antigas: a numeração é o eixo da rastreabilidade.>
+Numeração continua de onde parou (T-022). As tasks T-001 a T-021 não foram renumeradas
+nem desmarcadas: o que a v3 entregou foi entregue. A spec 2.0 muda o que algumas delas
+produziram, e as novas tasks refazem essas partes, sempre pelo motivo registrado em
+D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011).
+
+**Tasks antigas cujo resultado a v4 altera** (o trabalho está nas tasks novas):
+
+| Antiga | O que a v4 altera | Refeita em |
+|---|---|---|
+| T-002 | `Politica` como constantes, arredondamento do valor lido | T-022, T-028, T-029 |
+| T-003, T-004 | validação da entrada: `moeda`, `centro_custo`, arquivos de apoio | T-022, T-027, T-028, T-031 |
+| T-005, T-008 | categorias reconhecidas vêm da tabela; limite 0,00 recusa | T-024 |
+| T-006 | saída: `politica_aplicada`, `moeda`, `taxa_aplicada` | T-030 |
+| T-010 | limite de nota fiscal lido da política, valor em reais | T-026, T-029 |
+| T-011 | duplicata inclui a moeda | T-029 |
+| T-013 | cobertura de viagem com tabela por centro | T-026 |
+| T-014, T-015 | limites e teto lidos da tabela aplicável, representação, acréscimo percentual | T-025 |
+| T-017 | orquestração recebe política e câmbio | T-031 |
+| T-019, T-020 | comando `--politica` e `--cambio`, README | T-031, T-033 |
+| T-021 | tabela de cobertura | T-033 |
+
+### Política por centro de custo (RN-014)
+
+- [ ] **T-022** — Ler e validar o arquivo de política
+  - **Atende:** RN-014 (formato e erros estruturais), AMB-016, AMB-022, D-009
+  - **Depende de:** T-021
+  - **Aceite:** o `politica-v4.json` de `exemplos/envelope/` é lido para um modelo imutável (padrão, centros, nota fiscal, acréscimo, versão e vigência), sem constantes no código. Testes: `rn014_le_politica_v4_do_envelope`, `rn014_politica_sem_padrao_aborta`, `rn014_limite_negativo_aborta`, `rn014_periodicidade_desconhecida_aborta`, `rn014_nota_fiscal_ausente_ou_negativa_aborta`, `rn014_acrescimo_nao_numerico_aborta`, `rn014_moeda_base_diferente_de_brl_aborta`, `rn014_centros_duplicados_apos_normalizar_abortam`, `rn014_json_malformado_aborta`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-023** — Escolher a tabela do centro de custo
+  - **Atende:** RN-014 (tabela aplicável), AMB-017, AMB-018
+  - **Depende de:** T-022
+  - **Aceite:** `rn014_cc_comercial_usa_tabela_propria`, `rn014_cc_ignora_maiusculas_e_espacos`, `rn014_cc_desconhecido_usa_padrao`, `rn014_cc_ausente_nulo_vazio_ou_numero_usa_padrao`, `rn014_tabela_do_cc_nao_herda_do_padrao`, `rn014_origem_registra_padrao_ou_centro_custo`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-024** — Categoria pela política (RN-003 e RN-005 generalizadas)
+  - **Atende:** RN-003, RN-005, AMB-010, AMB-018, AMB-019
+  - **Depende de:** T-023
+  - **Aceite:** `rn005_categoria_que_a_tabela_nao_lista_e_recusada`, `rn005_limite_zero_e_categoria_nao_reembolsavel`, `rn005_limite_zero_recusa_tambem_valor_zero`, `rn005_mensagem_cita_categoria_e_centro_de_custo`, `rn005_representacao_sob_padrao_e_recusada` (f-003), `rn005_cc_adm_sem_hospedagem_recusa_sem_herdar`, mais as regressões das tabelas 9.1 e 9.2 para d-005, d-010 e d-013.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-025** — Limite diário e teto de hospedagem pela política
+  - **Atende:** RN-010, RN-011, AMB-020, AMB-021
+  - **Depende de:** T-023, T-024
+  - **Aceite:** `rn010_cc_comercial_representacao_300_por_dia` (e-001), `rn010_representacao_nao_recebe_acrescimo_de_viagem`, `rn010_acrescimo_percentual_vem_da_politica`, `rn010_e008_95_em_dia_de_viagem_com_limite_135`, `rn010_cc_eng_alimentacao_75` (d-001 e d-002 sob 9.2), `rn011_cc_comercial_3_noites_1200` (e-007), `rn011_padrao_310_em_1_diaria_paga_250` (f-002), `rn011_detalhes_com_limite_da_tabela`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-026** — Nota fiscal e cobertura de viagem pela política
+  - **Atende:** RN-007, RN-009, AMB-019, AMB-020
+  - **Depende de:** T-023
+  - **Aceite:** `rn007_valor_vem_da_politica`, `rn007_limite_da_politica_diferente_de_100`, `rn009_hospedagem_com_limite_zero_ainda_cobre_dias`, `rn009_hospedagem_que_o_cc_nao_lista_nao_cobre`, `rn009_d010_ainda_cobre_14_e_15_sob_cc_eng` (efeito no d-014 da tabela 9.2).
+  - **Commit:** `<hash preenchido depois>`
+
+### Moeda e câmbio (RN-015)
+
+- [ ] **T-027** — Ler, validar e consultar o arquivo de câmbio
+  - **Atende:** RN-015 (arquivo e taxa), AMB-024, AMB-025
+  - **Depende de:** T-021
+  - **Aceite:** o `cambio.json` do envelope é lido. Testes: `rn015_taxa_do_dia_quando_ha_cotacao`, `rn015_sabado_usa_a_cotacao_anterior_de_sexta`, `rn015_sem_cotacao_anterior_nao_ha_taxa`, `rn015_moeda_que_nao_consta_nao_ha_taxa` (GBP), `rn015_brl_vale_1_sem_consultar_a_tabela`, `rn015_cambio_malformado_aborta`, `rn015_taxas_ausente_aborta`, `rn015_data_invalida_aborta`, `rn015_taxa_zero_ou_negativa_aborta`, `rn015_cambio_moeda_base_diferente_de_brl_aborta`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-028** — Validar e normalizar a moeda do item
+  - **Atende:** RN-001, RN-015 (moeda), AMB-023
+  - **Depende de:** T-021
+  - **Aceite:** `rn015_moeda_ausente_ou_vazia_vale_brl`, `rn015_moeda_minuscula_e_espacos_viram_maiusculas`, `rn001_moeda_numero_e_dado_invalido`, `rn001_moeda_sem_tres_letras_e_dado_invalido`, `rn015_moeda_invalida_sai_com_moeda_nula`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-029** — Conversão para reais na etapa 1
+  - **Atende:** RN-002, RN-007, RN-008, RN-009, RN-015, AMB-026, AMB-029
+  - **Depende de:** T-027, T-028, T-026
+  - **Aceite:** `rn015_converte_valor_exato_e_arredonda_uma_vez` (22 EUR × 5,93 → 130,46), `rn015_14_50_eur_vira_85_26`, `rn015_e004_usa_cotacao_de_17_07`, `rn015_sem_taxa_e_recusado_com_taxa_de_cambio_ausente` (e-006), `rn015_sem_arquivo_de_cambio_so_brl_e_calculada`, `rn015_item_sem_taxa_nao_e_avaliado_como_estorno_nem_duplicata`, `rn007_40_usd_vira_220_e_sem_nota_e_recusado` (e-005), `rn008_moedas_diferentes_nao_sao_duplicatas`, `rn004_estorno_em_moeda_estrangeira_e_convertido_e_ignorado`, `rn009_hospedagem_sem_taxa_ainda_cobre_viagem`.
+  - **Commit:** `<hash preenchido depois>`
+
+### Saída, CLI e fechamento
+
+- [ ] **T-030** — Saída com política aplicada, moeda e taxa
+  - **Atende:** seção 4 da spec 2.0 (saída), AMB-027, D-010
+  - **Depende de:** T-023, T-029
+  - **Aceite:** `saida_traz_politica_aplicada_na_raiz`, `saida_politica_aplicada_origem_padrao_e_centro_custo_nulo`, `saida_item_traz_moeda_e_taxa_aplicada`, `saida_taxa_brl_e_1_00`, `saida_item_sem_taxa_tem_valor_considerado_nulo`, `saida_valor_lancado_fica_na_moeda_original`, `calcular_reproduz_o_exemplo_da_secao_4_da_spec_2_0` (o exemplo JSON da spec 2.0).
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-031** — Orquestração e comando com `--politica` e `--cambio`
+  - **Atende:** seção 4 (comando), RN-001, RN-014, RN-015, DT-008, DT-014
+  - **Depende de:** T-025, T-026, T-029, T-030
+  - **Aceite:** `cli_politica_e_obrigatoria`, `cli_cambio_e_opcional`, `cli_politica_invalida_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_cambio_invalido_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_politica_inexistente_falha`, `cli_help_lista_politica_e_cambio`, `cli_le_politica_e_cambio_em_utf8`.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-032** — Exemplos do envelope e regressão (seção 9 da spec 2.0)
+  - **Atende:** seção 9 (tabelas 9.1 a 9.4), AMB-013, D-009, D-010
+  - **Depende de:** T-031
+  - **Aceite:** `exemplo_oficial_sem_centro_custo_total_815_43` (9.1, regressão da v3), `exemplo_oficial_cc_eng_plataforma_total_351_43` (9.2), `envelope_cc_comercial_resultado_por_item_total_1948_26` (9.3), `envelope_cc_desconhecido_resultado_por_item_total_373_76` (9.4), `envelope_sem_cambio_so_brl_e_calculada`. O esperado vem das tabelas da spec, não do código.
+  - **Commit:** `<hash preenchido depois>`
+
+- [ ] **T-033** — README, CLAUDE.md e fechamento da cobertura
+  - **Atende:** rubrica (README que permite rodar), DP-D, todas as RN-001 a RN-015 e AMB-016 a AMB-029
+  - **Depende de:** T-032
+  - **Aceite:** o README descreve `--politica` e `--cambio` e traz os comandos do envelope, rodados literalmente num diretório limpo. O CLAUDE.md troca a menção a `Politica` (constantes, DT-004) pela política lida de arquivo (DT-012) e os comandos de execução. A tabela "Cobertura" ganha RN-014 e RN-015 com hashes e nomes reais, e `mvn test` e `mvn package` passam na suíte completa.
+  - **Commit:** `<hash preenchido depois>`
 
 ---
 
@@ -181,9 +277,17 @@ T-010, T-011, T-013 ─ T-014
 T-012, T-010 ─ T-015
 T-006, T-014, T-015 ─ T-016
 T-007..T-016 ─ T-017 ─ T-018, T-019 ─ T-020 ─ T-021
+
+Fase 5 (spec 2.0):
+T-021 ─ T-022 ─ T-023 ─┬─ T-024 ─┬─ T-025 ──────────────┐
+                       │         └─ T-026 ─┐            │
+T-021 ─ T-027 ─────────┼───────────────────┼─ T-029 ──┐ │
+T-021 ─ T-028 ─────────┘                   │          │ │
+                                  T-026 ───┘          ▼ ▼
+                               T-023, T-029 ─ T-030 ─ T-031 ─ T-032 ─ T-033
 ```
 
-Caminho crítico: T-001 → T-002 → T-004 → T-007 → T-009 → T-010 → T-011 → T-014 → T-016 → T-017 → T-019 → T-021.
+Caminho crítico: T-001 → T-002 → T-004 → T-007 → T-009 → T-010 → T-011 → T-014 → T-016 → T-017 → T-019 → T-021 → T-022 → T-023 → T-024 → T-026 → T-029 → T-030 → T-031 → T-032 → T-033.
 
 ## Cobertura
 
@@ -216,6 +320,18 @@ cada task está no campo **Aceite** dela.
 | D-008 (`detalhes`) | T-014 (`d804ddc`), T-015 (`c4828fb`) | `Rn010LimiteDiarioTest`, `Rn011HospedagemTest` | `rn010_detalhes_em_aprovado_parcial_e_esgotado`, `rn011_detalhes_trazem_teto_e_diarias_no_pago_inteiro_e_no_parcial` |
 | Infraestrutura e política v3 | T-001 (`7d91230`), T-002 (`27913be`) | `InfraTest` · 2, `PoliticaTest` · 3 | `infra_ajuda_lista_o_subcomando_calcular_e_termina_com_zero`, `politica_v3_limites_conforme_a_spec` |
 | README (DP-D) | T-020 (`744d138`) | verificação manual, sem teste automático | `mvn package` e `java -jar target/reembolso.jar calcular ...` rodados literalmente em um clone limpo (253 testes, total 815.43) |
+
+### Regras da spec 2.0 ainda sem cobertura (fase 5)
+
+Preenchida no fechamento da T-033. Por ora, o plano de rastreabilidade:
+
+| Regra da spec 2.0 | Tasks | Evidência esperada |
+|---|---|---|
+| RN-014 / AMB-016 a AMB-022 | T-022, T-023, T-024, T-025, T-026 | tabelas 9.2 e 9.3 e testes `rn014_*` |
+| RN-015 / AMB-023 a AMB-027, AMB-029 | T-027, T-028, T-029 | tabela 9.3 (e-002 a e-006) e testes `rn015_*` |
+| Seção 4 (saída 2.0), AMB-027 | T-030 | `saida_*` e o exemplo da spec 2.0 |
+| Seção 9 (9.1 a 9.4) | T-032 | totais 815,43, 351,43, 1.948,26 e 373,76 |
+| AMB-028 (fila manual fora de escopo) | nenhuma | declarada fora de escopo (D-011) |
 
 ### Verificação do fechamento
 
