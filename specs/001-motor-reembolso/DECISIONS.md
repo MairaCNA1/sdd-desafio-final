@@ -10,6 +10,27 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-012 — Taxa nula com data inválida e moeda repetida no câmbio · 2026-12-08
+
+**Gatilho:** ao concluir o bloco T-027 a T-030, apontei duas lacunas que a spec 2.0 deixava abertas. (1) A seção 4 dizia `1.00` para `BRL` e, na frase seguinte, "nula quando a data é inválida", sem dizer qual vale para `BRL` com data inválida. Eu havia implementado `1.00`. (2) A RN-015 lista os erros estruturais do arquivo de câmbio e não cobre `usd` e `USD` na mesma data. Eu havia deixado a última taxa vencer, em silêncio. O responsável aprovou a correção das duas.
+
+**O que mudou na spec** (versão 2.0 → 2.1):
+- **Seção 4 e RN-015:** a taxa é nula quando a data da despesa é inválida, também para `BRL`. A exceção que eu havia aberto para `BRL` deixa de existir.
+- **RN-015:** dois códigos de moeda da mesma data iguais depois de ignorar maiúsculas e espaços nas pontas são erro estrutural.
+- **Seção 6:** AMB-030 e AMB-031. **Seção 7:** três linhas novas de borda.
+
+**O que mudou no plano:** só a versão da spec em que ele se baseia (2.0 → 2.1). Nenhuma decisão técnica mudou.
+
+**Por quê:** (1) uma regra só, sem exceção por moeda: a taxa só é registrada quando a data é conhecida, e o item de data inválida não foi avaliado. (2) Duas taxas para a mesma moeda no mesmo dia não têm como ser escolhidas, e escolher uma em silêncio mudaria o valor reembolsado. É o mesmo critério das chaves repetidas da política (RN-014).
+
+**O que isso invalidou:** o comportamento que eu havia implementado nos dois casos. Em (1), um item `BRL` com data inválida saía com `taxa_aplicada` 1,00 (T-029). Em (2), o último código repetido vencia (T-027). Nenhum teste existente afirmava esses comportamentos.
+
+**Tasks afetadas:** T-027 (câmbio repetido) e T-029 (taxa de item com data inválida). O `tasks.md` as mantém `[x]`, com uma linha "Correção posterior" em cada uma. Os commits de correção são `fix(T-027)` e `fix(T-029)`.
+
+**Custo:** quatro linhas de código, três testes novos e uma pergunta ao responsável.
+
+---
+
 ## D-011 — Fila de aprovação manual (item C da v4) fora de escopo · 2026-12-08
 
 **Gatilho:** o envelope do Dia 2 (comunicado do RH v4) traz três mudanças: A (política por centro de custo), B (moeda e câmbio) e C (opcional: despesa acima de R$ 500 deixa de ser aprovada automaticamente e vai para uma fila de aprovação manual). O responsável decidiu que C fica fora desta versão.

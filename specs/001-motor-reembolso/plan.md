@@ -1,6 +1,6 @@
 # Plano Técnico — Motor de Cálculo de Reembolso
 
-**Versão:** 2.0 · **Baseado na spec:** 2.0 · **Status:** envelope do Dia 2 incorporado (D-009 a D-011), sem pendências em aberto
+**Versão:** 2.0 · **Baseado na spec:** 2.1 · **Status:** envelope do Dia 2 incorporado (D-009 a D-012), sem pendências em aberto
 
 > Aqui mora o COMO. Este arquivo pode e deve falar de linguagem, biblioteca e
 > arquitetura. O que ele **não** pode é introduzir regra de negócio nova — se

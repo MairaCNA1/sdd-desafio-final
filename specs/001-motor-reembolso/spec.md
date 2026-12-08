@@ -1,6 +1,6 @@
 # Spec — Motor de Cálculo de Reembolso
 
-**Versão:** 2.0 · **Status:** política v4 aprovada pelo responsável, texto em revisão · **Última alteração:** 2026-12-08
+**Versão:** 2.1 · **Status:** política v4 aprovada pelo responsável, texto em revisão · **Última alteração:** 2026-12-08
 
 > **Regra de ouro deste arquivo:** ele descreve o QUÊ e o PORQUÊ. Nenhuma linha
 > aqui cita linguagem, biblioteca, classe, função ou estrutura de pastas.
@@ -92,7 +92,7 @@ O sistema é acionado por um comando de cálculo que recebe um arquivo de entrad
 | `itens[].categoria` | Categoria já normalizada. Nula quando ausente |
 | `itens[].valor_lancado` | Valor original, na moeda da despesa, sem arredondar e escrito com no mínimo 2 casas (33,333 sai 33,333; 100 sai 100,00; 72,5 sai 72,50). Nulo quando ausente ou inválido |
 | `itens[].moeda` | Código da moeda, em maiúsculas (`BRL` quando ausente ou vazia). Nulo quando a moeda é inválida |
-| `itens[].taxa_aplicada` | Taxa usada na conversão, como está no arquivo de câmbio, com no mínimo 2 casas. `1.00` para `BRL`. Nula quando a moeda é inválida, quando não há taxa ou quando a data é inválida |
+| `itens[].taxa_aplicada` | Taxa usada na conversão, como está no arquivo de câmbio, com no mínimo 2 casas. `1.00` para `BRL`. Nula quando a moeda é inválida, quando não há taxa ou quando a data da despesa é inválida, também para `BRL` |
 | `itens[].valor_considerado` | Valor em reais, depois da conversão (RN-015) e do arredondamento a 2 casas. Nulo quando o valor está ausente ou inválido, ou quando não há taxa |
 | `itens[].valor_aprovado` | Valor reembolsável do item, em reais |
 | `itens[].status` | `aprovado`, `aprovado_parcial`, `recusado` ou `ignorado` |
@@ -286,15 +286,15 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 
 **Regra:**
 - `moeda` ausente ou vazia vale `BRL`. O código ignora maiúsculas e espaços nas pontas e sai em maiúsculas. Um valor que não é texto, ou que não tem exatamente três letras, torna o item `DADO_INVALIDO` (RN-001). O sistema não confere o código contra a lista oficial.
-- `BRL` não é convertida: a taxa é 1,00 e nenhum arquivo de câmbio é consultado.
+- `BRL` não é convertida: a taxa é 1,00 e nenhum arquivo de câmbio é consultado. Se a data da despesa é inválida, a taxa fica nula, inclusive para `BRL` (AMB-030).
 - Outra moeda é convertida com a taxa da **data da despesa**: valor considerado = valor lançado × taxa, arredondado uma só vez a 2 casas, meio para cima (RN-002). A taxa é a de reais por uma unidade da moeda. Não se tratam as casas decimais próprias de cada moeda.
 - Quando a moeda não tem taxa na data da despesa (fim de semana ou feriado), vale a taxa mais recente anterior que traga aquela moeda, de qualquer idade.
 - Quando não há taxa nenhuma assim, quando a moeda não consta no arquivo de câmbio, ou quando o arquivo de câmbio não foi informado, o item é `recusado` com `TAXA_DE_CAMBIO_AUSENTE`, e o `valor_considerado` é nulo. O sistema nunca estima uma taxa. Esse item é recusado na etapa 1 (seção 8), antes de qualquer outra regra: não é avaliado como estorno nem como duplicata.
 - A partir da conversão, todas as regras usam reais: nota fiscal, duplicata, limites e total. Os limites da política são sempre em reais.
-- **Erro estrutural** (RN-001), quando o arquivo de câmbio é informado: ilegível ou malformado; `taxas` ausente ou que não seja objeto; chave de `taxas` que não é uma data de calendário existente; código de moeda que não tem três letras; taxa não numérica ou menor ou igual a 0; `moeda_base` presente e diferente de `BRL`.
+- **Erro estrutural** (RN-001), quando o arquivo de câmbio é informado: ilegível ou malformado; `taxas` ausente ou que não seja objeto; chave de `taxas` que não é uma data de calendário existente; código de moeda que não tem três letras; dois códigos de moeda da mesma data que sejam iguais depois de ignorar maiúsculas e espaços nas pontas (AMB-031); taxa não numérica ou menor ou igual a 0; `moeda_base` presente e diferente de `BRL`.
 
-**Origem:** comunicado do RH v4, item B; decisões AMB-023 a AMB-027 e AMB-029.
-**Aceite:** 22,00 EUR em 14/07 (taxa 5,93) → 130,46. 14,50 EUR em 15/07 (5,88) → 85,26. 30,00 EUR em sábado, 18/07, sem cotação no dia, usa a de sexta, 17/07 (5,96) → 178,80. 40,00 USD em 20/07 (5,50) → 220,00, e sem nota é recusado por `SEM_NOTA_FISCAL`. 55,00 GBP em 21/07, sem GBP no arquivo de câmbio → `TAXA_DE_CAMBIO_AUSENTE`. Despesa sem `moeda` vale `BRL`. Com o arquivo de câmbio não informado, uma despesa em EUR é recusada e uma em BRL é calculada.
+**Origem:** comunicado do RH v4, item B; decisões AMB-023 a AMB-027 e AMB-029 a AMB-031.
+**Aceite:** 22,00 EUR em 14/07 (taxa 5,93) → 130,46. 14,50 EUR em 15/07 (5,88) → 85,26. 30,00 EUR em sábado, 18/07, sem cotação no dia, usa a de sexta, 17/07 (5,96) → 178,80. 40,00 USD em 20/07 (5,50) → 220,00, e sem nota é recusado por `SEM_NOTA_FISCAL`. 55,00 GBP em 21/07, sem GBP no arquivo de câmbio → `TAXA_DE_CAMBIO_AUSENTE`. Despesa sem `moeda` vale `BRL`. Com o arquivo de câmbio não informado, uma despesa em EUR é recusada e uma em BRL é calculada. Uma despesa em `BRL` com data inválida é `DADO_INVALIDO` e sai com `taxa_aplicada` nula. Um arquivo de câmbio com `usd` e `USD` na mesma data aborta.
 
 ---
 
@@ -333,6 +333,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | AMB-027 | Sem texto (saída de despesa em moeda estrangeira) | O que o resultado mostra | `valor_lancado` fica na moeda original (D-007). `valor_considerado`, `valor_aprovado` e o total ficam em reais. `moeda`, `taxa_aplicada` e `politica_aplicada` tornam a decisão verificável. | Seção 4 |
 | AMB-028 | "(Opcional) Fila de aprovação manual" | Se entra nesta versão | Fora de escopo. Despesa acima de R$ 500 continua aprovada automaticamente, dentro dos limites. O item muda os estados do resultado, e decidi não fazê-lo sem base nos arquivos recebidos. | Seção 3 |
 | AMB-029 | "Os limites da política são sempre em BRL" | Em que moeda valem a nota fiscal e a duplicata | Em reais: o limite de nota compara o valor considerado, já convertido, e a duplicata compara a moeda e o valor considerado. 40,00 USD são 220,00 em reais, e é isso que a política limita. | RN-007, RN-008 |
+| AMB-030 | Sem texto (taxa de um item `BRL` com data inválida) | Se `BRL` mantém a taxa 1,00 quando a data da despesa é inválida | Não: a taxa fica nula, para qualquer moeda. A taxa só é registrada quando a data é conhecida, e o item de data inválida não foi avaliado. Uma regra só, sem exceção para `BRL`. | RN-015, Seção 4 |
+| AMB-031 | Sem texto (códigos de moeda repetidos no arquivo de câmbio) | O que fazer com `usd` e `USD` na mesma data | Erro estrutural, como as chaves repetidas da política (RN-014). Duas taxas para a mesma moeda no mesmo dia não têm como ser escolhidas, e escolher uma em silêncio mudaria o valor reembolsado. | RN-001, RN-015 |
 
 ---
 
@@ -401,6 +403,8 @@ Cada regra recebe um ID (`RN-001`, ...). As tasks vão referenciar esses IDs.
 | Estorno em moeda estrangeira | Convertido, negativo e ignorado | RN-004, RN-015 |
 | Política sem `padrao`, com limite negativo ou periodicidade desconhecida | Erro estrutural, aborta | RN-001, RN-014 |
 | Câmbio informado e malformado, ou com taxa menor ou igual a 0 | Erro estrutural, aborta | RN-001, RN-015 |
+| Câmbio com `usd` e `USD` (ou ` usd `) na mesma data | Erro estrutural, aborta | RN-001, RN-015 |
+| Despesa em `BRL` com `data` ausente ou inválida | `DADO_INVALIDO`, `moeda` `BRL`, `taxa_aplicada` nula | RN-001, RN-015 |
 | Competência anterior à `vigencia` da política | Calcula normalmente | RN-014 |
 | Despesa com valor reembolsável acima de R$ 500 | Aprovada automaticamente, dentro dos limites (sem fila de aprovação) | Seção 3 |
 
