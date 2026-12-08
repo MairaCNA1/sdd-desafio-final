@@ -186,6 +186,19 @@ class Rn015CambioTest {
     }
 
     @Test
+    void rn015_moeda_repetida_apos_normalizar_aborta() {
+        // AMB-031: usd e USD na mesma data são duas taxas para a mesma moeda.
+        aborta("{\"taxas\": {\"2026-07-17\": {\"usd\": 5.47, \"USD\": 5.50}}}", "repetido");
+        aborta("{\"taxas\": {\"2026-07-17\": {\"EUR\": 5.96, \" eur \": 5.97}}}", "repetido");
+        aborta("{\"taxas\": {\"2026-07-17\": {\"BRL\": 1, \"brl\": 1}}}", "repetido");
+    }
+
+    @Test
+    void rn015_a_mesma_moeda_em_datas_diferentes_nao_e_repetida() {
+        LeitorCambio.ler("{\"taxas\": {\"2026-07-17\": {\"USD\": 5.47}, \"2026-07-20\": {\"usd\": 5.50}}}");
+    }
+
+    @Test
     void rn015_cambio_moeda_base_diferente_de_brl_aborta() {
         aborta(BASE.replace("\"BRL\"", "\"USD\""), "moeda_base");
         aborta(BASE.replace("\"BRL\"", "1"), "moeda_base");

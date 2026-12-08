@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  * Não faz I/O: quem lê o arquivo é {@link Main}. Todo problema é {@link ErroEstrutural}.
  *
  * <p>São erros: arquivo malformado; {@code taxas} ausente ou que não seja objeto; chave de {@code taxas}
- * que não é uma data de calendário existente; código de moeda sem três letras; taxa não numérica ou
+ * que não é uma data de calendário existente; código de moeda sem três letras; código de moeda repetido
+ * na mesma data, ignorando maiúsculas e espaços (AMB-031); taxa não numérica ou
  * menor ou igual a 0; {@code moeda_base} presente e diferente de {@code BRL}. O resto é informativo.
  */
 public final class LeitorCambio {
@@ -84,7 +85,11 @@ public final class LeitorCambio {
             if (!valor.isNumber() || valor.decimalValue().signum() <= 0) {
                 throw erro(local + ": a taxa precisa ser um número maior que 0");
             }
-            porMoeda.put(codigo.toUpperCase(Locale.ROOT), valor.decimalValue());
+            String chave = codigo.toUpperCase(Locale.ROOT);
+            if (porMoeda.containsKey(chave)) {
+                throw erro("taxas." + data + ": código de moeda repetido (ignorando maiúsculas e espaços): " + chave);
+            }
+            porMoeda.put(chave, valor.decimalValue());
         }
         return porMoeda;
     }
