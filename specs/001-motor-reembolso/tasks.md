@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; T-024 concluída, `6da3628`; T-025 concluída, `55901f3`; T-026 concluída, `161dd0e`; T-027 concluída, `f0d3159`; T-028 concluída, `ca21d0a`; próxima: T-029 (fase 5, spec 2.0; T-029 a T-033 abertas))
+**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; T-024 concluída, `6da3628`; T-025 concluída, `55901f3`; T-026 concluída, `161dd0e`; T-027 concluída, `f0d3159`; T-028 concluída, `ca21d0a`; T-029 concluída, `c95626d`; próxima: T-030 (fase 5, spec 2.0; T-030 a T-033 abertas))
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -228,11 +228,11 @@ D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011)
   - **Aceite:** `rn015_moeda_ausente_ou_vazia_vale_brl`, `rn015_moeda_minuscula_e_espacos_viram_maiusculas`, `rn001_moeda_numero_e_dado_invalido`, `rn001_moeda_sem_tres_letras_e_dado_invalido`, `rn015_moeda_invalida_sai_com_moeda_nula`.
   - **Commit:** `ca21d0a`
 
-- [ ] **T-029** — Conversão para reais na etapa 1
+- [x] **T-029** — Conversão para reais na etapa 1
   - **Atende:** RN-002, RN-007, RN-008, RN-009, RN-015, AMB-026, AMB-029
   - **Depende de:** T-027, T-028, T-026
   - **Aceite:** `rn015_converte_valor_exato_e_arredonda_uma_vez` (22 EUR × 5,93 → 130,46), `rn015_14_50_eur_vira_85_26`, `rn015_e004_usa_cotacao_de_17_07`, `rn015_sem_taxa_e_recusado_com_taxa_de_cambio_ausente` (e-006), `rn015_sem_arquivo_de_cambio_so_brl_e_calculada`, `rn015_item_sem_taxa_nao_e_avaliado_como_estorno_nem_duplicata`, `rn007_40_usd_vira_220_e_sem_nota_e_recusado` (e-005), `rn008_moedas_diferentes_nao_sao_duplicatas`, `rn004_estorno_em_moeda_estrangeira_e_convertido_e_ignorado`, `rn009_hospedagem_sem_taxa_ainda_cobre_viagem`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `c95626d`
 
 ### Saída, CLI e fechamento
 
