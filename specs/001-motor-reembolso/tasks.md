@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; próxima: T-024 (fase 5, spec 2.0; T-024 a T-033 abertas))
+**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; T-024 concluída, `6da3628`; próxima: T-025 (fase 5, spec 2.0; T-025 a T-033 abertas))
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -196,11 +196,11 @@ D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011)
   - **Aceite:** `rn014_cc_comercial_usa_tabela_propria`, `rn014_cc_ignora_maiusculas_e_espacos`, `rn014_cc_desconhecido_usa_padrao`, `rn014_cc_ausente_nulo_vazio_ou_numero_usa_padrao`, `rn014_tabela_do_cc_nao_herda_do_padrao`, `rn014_origem_registra_padrao_ou_centro_custo`.
   - **Commit:** `87ca8ac`
 
-- [ ] **T-024** — Categoria pela política (RN-003 e RN-005 generalizadas)
+- [x] **T-024** — Categoria pela política (RN-003 e RN-005 generalizadas)
   - **Atende:** RN-003, RN-005, AMB-010, AMB-018, AMB-019
   - **Depende de:** T-023
   - **Aceite:** `rn005_categoria_que_a_tabela_nao_lista_e_recusada`, `rn005_limite_zero_e_categoria_nao_reembolsavel`, `rn005_limite_zero_recusa_tambem_valor_zero`, `rn005_mensagem_cita_categoria_e_centro_de_custo`, `rn005_representacao_sob_padrao_e_recusada` (f-003), `rn005_cc_adm_sem_hospedagem_recusa_sem_herdar`, mais as regressões das tabelas 9.1 e 9.2 para d-005, d-010 e d-013.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `6da3628`
 
 - [ ] **T-025** — Limite diário e teto de hospedagem pela política
   - **Atende:** RN-010, RN-011, AMB-020, AMB-021
