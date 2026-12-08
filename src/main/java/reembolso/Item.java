@@ -20,6 +20,8 @@ import java.time.LocalDate;
  * @param valorLancado valor original, em decimal exato; nulo se ausente ou inválido
  * @param valorConsiderado valor lançado arredondado a 2 casas (RN-002); nulo
  *     se o valor lançado é nulo
+ * @param moeda código da moeda do valor, em maiúsculas (RN-015); {@code BRL} se a entrada não a traz
+ *     ou a traz vazia; nulo se inválida (e então o item é {@code DADO_INVALIDO})
  * @param temNotaFiscal indicador de nota fiscal; falso se ausente
  * @param motivoInvalido mensagem do primeiro campo que falhou; nulo se o item é válido
  */
@@ -33,6 +35,7 @@ public record Item(
         String fornecedor,
         BigDecimal valorLancado,
         BigDecimal valorConsiderado,
+        String moeda,
         boolean temNotaFiscal,
         String motivoInvalido) {
 

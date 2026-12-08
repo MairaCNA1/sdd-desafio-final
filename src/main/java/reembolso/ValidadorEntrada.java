@@ -7,6 +7,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -17,7 +18,8 @@ import java.util.regex.Pattern;
 public final class ValidadorEntrada {
 
     private static final Pattern FORMATO_COMPETENCIA = Pattern.compile("\\d{4}-\\d{2}");
-    private static final Pattern FORMATO_DATA = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+    private static final Pattern FORMATO_MOEDA = Pattern.compile("[A-Za-z]{3}");
+    private static final Pattern FORMATO_DATA =Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     private ValidadorEntrada() {
     }
@@ -169,7 +171,7 @@ public final class ValidadorEntrada {
     private static Item validarItem(int posicao, JsonNode elemento) {
         // Elemento que não é um objeto: item inválido com todos os campos nulos.
         if (elemento == null || !elemento.isObject()) {
-            return new Item(posicao, null, null, null, null, "", null, null, null, false,
+            return new Item(posicao, null, null, null, null, "", null, null, null, null, false,
                     "Item inválido: o elemento da lista de despesas não é um objeto");
         }
 
@@ -192,13 +194,16 @@ public final class ValidadorEntrada {
         BigDecimal valorLancado = lerValor(elemento.get("valor"), falhas);
         BigDecimal valorConsiderado = valorLancado == null ? null : Normalizacao.arredondar(valorLancado);
 
+        // moeda: opcional. Ausente ou vazia vale BRL. Não texto, ou sem três letras, invalida (RN-015, AMB-023).
+        String moeda = lerMoeda(elemento.get("moeda"), falhas);
+
         // tem_nota_fiscal: opcional (ausente = falso). null ou diferente de verdadeiro/falso invalida.
         boolean temNotaFiscal = lerNotaFiscal(elemento.get("tem_nota_fiscal"), falhas);
 
         String categoriaNormalizada = categoria == null ? null : Normalizacao.normalizarCategoria(categoria);
 
         return new Item(posicao, id, categoria, categoriaNormalizada, data, descricao == null ? "" : descricao,
-                fornecedor, valorLancado, valorConsiderado, temNotaFiscal, falhas.primeira);
+                fornecedor, valorLancado, valorConsiderado, moeda, temNotaFiscal, falhas.primeira);
     }
 
     /** Texto obrigatório. Devolve nulo, e registra a falha, se ausente, nulo ou não texto. */
@@ -256,6 +261,30 @@ public final class ValidadorEntrada {
             return null;
         }
         return no.decimalValue();
+    }
+
+    /**
+     * Moeda opcional (RN-015). Ausente ou vazia vale {@code BRL}. O código ignora maiúsculas e espaços
+     * nas pontas e sai em maiúsculas. Não texto (inclusive nulo explícito), ou sem exatamente três
+     * letras, registra a falha e devolve nulo. Não confere o código contra a lista ISO (AMB-023).
+     */
+    private static String lerMoeda(JsonNode no, Falhas falhas) {
+        if (no == null) {
+            return Cambio.BRL;
+        }
+        if (!no.isTextual()) {
+            falhas.registrar("Campo inválido: moeda deve ser texto");
+            return null;
+        }
+        String codigo = no.textValue().strip();
+        if (codigo.isEmpty()) {
+            return Cambio.BRL;
+        }
+        if (!FORMATO_MOEDA.matcher(codigo).matches()) {
+            falhas.registrar("Campo inválido: moeda deve ter exatamente três letras (código ISO 4217)");
+            return null;
+        }
+        return codigo.toUpperCase(Locale.ROOT);
     }
 
     private static boolean lerNotaFiscal(JsonNode no, Falhas falhas) {
