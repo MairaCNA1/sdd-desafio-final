@@ -10,6 +10,77 @@ Ordem cronológica inversa: a mais recente primeiro.
 
 ---
 
+## D-011 — Fila de aprovação manual (item C da v4) fora de escopo · 2026-12-08
+
+**Gatilho:** o envelope do Dia 2 (comunicado do RH v4) traz três mudanças: A (política por centro de custo), B (moeda e câmbio) e C (opcional: despesa acima de R$ 500 deixa de ser aprovada automaticamente e vai para uma fila de aprovação manual). O responsável decidiu que C fica fora desta versão.
+
+**O que mudou na spec** (versão 1.4 → 2.0, junto com D-009 e D-010):
+- **Seção 3:** novo item de fora de escopo (a fila não é implementada; despesa acima de R$ 500 continua aprovada automaticamente, dentro dos limites).
+- **Seção 6:** AMB-028. **Seção 7:** uma linha de borda. **Seção 10:** a lacuna aparece como ressalva conhecida.
+
+**Por quê:** C é opcional no comunicado e muda os estados do resultado (um estado novo, "pendente de aprovação"), o contrato com quem consome a saída. Os arquivos recebidos não definem esse formato. Implementá-lo seria inventar requisito.
+
+**O que isso invalidou:** nada.
+
+**Tasks afetadas:** nenhuma.
+
+**Custo:** só texto. A lacuna fica declarada, não escondida.
+
+---
+
+## D-010 — Moeda e câmbio (item B da v4) · 2026-12-08
+
+**Gatilho:** o comunicado do RH v4, item B: despesas em moeda estrangeira, com um campo `moeda` (ISO 4217, ausente = `BRL`), convertidas pela taxa da data da despesa, com as taxas em `cambio.json`. Os limites são sempre em BRL. Os arquivos `cambio.json` e `despesas-envelope.json` mostram o formato real e os casos (fim de semana, GBP sem taxa, 40,00 USD sem nota).
+
+**O que mudou na spec** (versão 1.4 → 2.0):
+- **Nova RN-015** (moeda e câmbio) e **AMB-023 a AMB-027 e AMB-029**.
+- **RN-001:** `moeda` inválida é `DADO_INVALIDO`; arquivo de câmbio informado e malformado aborta. **RN-002:** o valor considerado inclui a conversão, arredondada uma só vez. **RN-007, RN-008:** nota fiscal e duplicata comparam o valor considerado em reais, a duplicata inclui a moeda. **RN-012:** o total é em reais.
+- **Seção 4:** campo de entrada `moeda`; arquivo de câmbio; na saída, `moeda` e `taxa_aplicada` por item; novo código `TAXA_DE_CAMBIO_AUSENTE`. **Seção 8:** a conversão é a etapa 1, e o item sem taxa é recusado ali.
+
+**Interpretações minhas, dentro das recomendações aprovadas** (a revisar):
+- A taxa anterior mais recente vale de qualquer idade, e a data dela não aparece na saída.
+- `BRL` vale 1,00 sem consultar o arquivo de câmbio. Sem `--cambio`, só `BRL` é calculada.
+- O código de moeda só tem o formato conferido (três letras), não a lista ISO.
+- Uma hospedagem em moeda sem taxa, não negativa, ainda cobre dias de viagem (a RN-009 já conta a recusada).
+- `moeda_base` diferente de `BRL` num dos arquivos é erro estrutural.
+
+**Por quê:** o comunicado fixa a taxa da data e os limites em BRL, e não diz nada sobre fim de semana, moeda sem taxa, arredondamento ou o que a saída mostra. Cada lacuna foi fechada por uma decisão registrada na seção 6 da spec, nenhuma por inferência silenciosa.
+
+**O que isso invalidou:** a suposição implícita da v3 de que todo valor é em reais. Código afetado: leitura do item, `valor_considerado`, duplicata, nota fiscal e saída.
+
+**Tasks afetadas:** T-002, T-003/T-004, T-006, T-010, T-011, T-017, T-019 e T-021 ganham trabalho novo (ver a Fase 5 do `tasks.md`). Os `[x]` e os hashes delas continuam como estão: o que foi entregue na v3 foi entregue.
+
+**Custo:** as novas T-027 a T-030 e parte da T-031 a T-033.
+
+---
+
+## D-009 — Política por centro de custo, lida de arquivo (item A da v4) · 2026-12-08
+
+**Gatilho:** o comunicado do RH v4, item A: os limites deixam de ser constantes e passam a depender do centro de custo, lidos de um arquivo (`politica-v4.json`). Há também a categoria nova `representacao` e centros que não reembolsam hospedagem. O responsável aprovou as 11 recomendações da análise.
+
+**O que mudou na spec** (versão 1.4 → 2.0):
+- **Nova RN-014** (política por centro de custo) e **AMB-016 a AMB-022**.
+- **Seção 3:** sai "não altera os limites da política (v3)" e entra "os limites vêm do arquivo de política". **Seção 4:** o arquivo de política (campos) e o `politica_aplicada` na saída.
+- **RN-003, RN-005, RN-007, RN-009, RN-010, RN-011:** os números fixos (60, 80, 250, 100, 50%) viram os da política aplicável. **RN-005:** limite 0,00 é categoria não reembolsável. **RN-010:** vale também para `representacao`, sem acréscimo de viagem.
+- **Seção 9:** a tabela do exemplo oficial vira 9.1 (política padrão, 815,43) e ganha a 9.2 (`CC-ENG-PLATAFORMA`, 351,43), a 9.3 (`CC-COMERCIAL`, 1.948,26) e a 9.4 (`CC-SUPORTE-N2`, 373,76).
+
+**O que mudou no plano** (versão 1.3 → 2.0): ver D-009 no plano: a DT-004 (política como constantes) é substituída pela DT-012 (política lida do arquivo), com as DT-013 a DT-016.
+
+**Interpretações minhas, dentro das recomendações aprovadas** (a revisar):
+- Limite 0,00 recusa também o valor 0,00 (AMB-019).
+- Hospedagem que o centro não lista não cobre dias de viagem. Hospedagem com limite 0,00 cobre.
+- A `periodicidade` (`dia` ou `diaria`) define o método do limite, mas a cobertura de viagem vem só da categoria `hospedagem`.
+
+**Por quê:** a política passou a mudar sem aviso. Código com constante exige recompilar a cada mudança. Ler de arquivo, com a política padrão dentro dele, põe a regra onde o RH a escreve.
+
+**O que isso invalidou:** o requisito da v3 de política fixa ("os limites são os da v3", spec 1.4, seção 3) e a decisão de plano DT-004 (constantes). O exemplo oficial deixou de ter um único resultado: o 815,43 vale sob a política padrão, e sob o centro de custo que o próprio arquivo traz o total é 351,43.
+
+**Tasks afetadas:** T-002 (`Politica`), T-005, T-008, T-010, T-013, T-014, T-015, T-017, T-019, T-020 e T-021. Novas: T-022 a T-026, T-031 e T-032.
+
+**Custo:** o maior da mudança. A política é lida por cinco etapas, e `Main`, `Motor` e `Contexto` mudam de assinatura. Cada etapa continua isolada, então a mudança é troca de fonte dos números, não de lógica.
+
+---
+
 ## D-008 — `detalhes` sai em todo item que chega aos limites · 2026-12-07
 
 **Gatilho:** ao começar a T-014 (limite diário), encontrei um conflito dentro da seção 4. A tabela de campos dizia que `itens[].detalhes` existe "quando aplicável", com o conteúdo para cada categoria. O exemplo JSON da mesma seção só trazia `detalhes` no d-001 (`aprovado_parcial`) e o omitia no d-002 (`LIMITE_DIARIO_ESGOTADO`) e no d-012 (`DENTRO_DO_LIMITE`). A implementação foi parada e a pergunta foi feita ao usuário, com as alternativas A (sempre que o item passa pelos limites), B (só no `aprovado_parcial`) e C (outro critério). O usuário escolheu a A.
