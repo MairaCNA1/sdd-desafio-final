@@ -23,7 +23,7 @@ import java.time.LocalDate;
  * @param moeda código da moeda do valor, em maiúsculas (RN-015); {@code BRL} se a entrada não a traz
  *     ou a traz vazia; nulo se inválida (e então o item é {@code DADO_INVALIDO})
  * @param taxaAplicada taxa usada na conversão para reais, como está no arquivo de câmbio (RN-015);
- *     1,00 para {@code BRL}; nula se a moeda é inválida, se não há taxa ou se o item é inválido
+ *     1,00 para {@code BRL}; nula se a moeda é inválida, se não há taxa ou se a data é inválida (AMB-030)
  * @param temNotaFiscal indicador de nota fiscal; falso se ausente
  * @param motivoInvalido mensagem do primeiro campo que falhou; nulo se o item é válido
  */

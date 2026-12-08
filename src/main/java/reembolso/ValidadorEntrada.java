@@ -200,7 +200,8 @@ public final class ValidadorEntrada {
         // fica sem valor considerado e sem taxa até o motor converter (RN-015): é ele quem tem o câmbio.
         boolean emReais = Cambio.BRL.equals(moeda);
         BigDecimal valorConsiderado = valorLancado == null || !emReais ? null : Normalizacao.arredondar(valorLancado);
-        BigDecimal taxaAplicada = emReais ? Cambio.TAXA_BRL : null;
+        // Data ausente ou inválida deixa a taxa nula, também para BRL (AMB-030).
+        BigDecimal taxaAplicada = emReais && data != null ? Cambio.TAXA_BRL : null;
 
         // tem_nota_fiscal: opcional (ausente = falso). null ou diferente de verdadeiro/falso invalida.
         boolean temNotaFiscal = lerNotaFiscal(elemento.get("tem_nota_fiscal"), falhas);

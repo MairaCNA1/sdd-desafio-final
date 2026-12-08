@@ -210,6 +210,20 @@ class SaidaV4Test {
     }
 
     @Test
+    void saida_data_invalida_deixa_taxa_nula_ate_em_brl() throws IOException {
+        JsonNode saida = saidaDe(entrada("",
+                "{\"id\": \"a\", \"data\": \"31/07/2026\", \"categoria\": \"alimentacao\", \"valor\": 10.00}",
+                "{\"id\": \"b\", \"data\": \"2026-07-10\", \"categoria\": \"alimentacao\", \"valor\": 10.00}"),
+                motorDoEnvelope());
+
+        JsonNode a = item(saida, "a");
+        assertEquals("BRL", a.get("moeda").textValue());
+        assertTrue(a.get("taxa_aplicada").isNull());
+        assertEquals("DADO_INVALIDO", a.get("motivo").get("codigo").textValue());
+        assertEquals("1.00", num(item(saida, "b").get("taxa_aplicada")));
+    }
+
+    @Test
     void saida_moeda_minuscula_sai_em_maiusculas() throws IOException {
         JsonNode saida = saidaDe(entrada("", EntradaDeTeste.despesa("a", "2026-07-14", "alimentacao", "10.00",
                 "\"moeda\": \" eur \"", EntradaDeTeste.nota(true))), motorDoEnvelope());

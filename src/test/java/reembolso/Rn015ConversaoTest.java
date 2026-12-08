@@ -298,6 +298,22 @@ class Rn015ConversaoTest {
     }
 
     @Test
+    void rn015_brl_com_data_invalida_sai_sem_taxa() throws IOException {
+        // AMB-030: a taxa só é registrada quando a data é conhecida, até para BRL.
+        Contexto c = avaliar(motorComCambio(), null,
+                "{\"id\": \"a\", \"data\": \"2026-02-30\", \"categoria\": \"alimentacao\", \"valor\": 10.00}",
+                "{\"id\": \"b\", \"categoria\": \"alimentacao\", \"valor\": 10.00, \"moeda\": \"BRL\"}",
+                "{\"id\": \"c\", \"data\": \"2026-07-10\", \"categoria\": \"alimentacao\", \"valor\": 10.00}");
+
+        for (String id : new String[] {"a", "b"}) {
+            assertEquals(CodigoMotivo.DADO_INVALIDO, d(c, id).motivo().codigo(), id);
+            assertEquals("BRL", item(c, id).moeda(), id);
+            assertNull(item(c, id).taxaAplicada(), id);
+        }
+        assertEquals(new BigDecimal("1.00"), item(c, "c").taxaAplicada(), "data válida: 1,00");
+    }
+
+    @Test
     void rn015_moeda_invalida_fica_sem_taxa_e_sem_valor_considerado() throws IOException {
         Contexto c = avaliar(motorComCambio(), null, despesa("a", "2026-07-14", "alimentacao", "10.00", "EURO"));
 
