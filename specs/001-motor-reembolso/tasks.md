@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; fase 5 (envelope do Dia 2, spec 2.0) planejada: T-022 a T-033 abertas, nenhuma iniciada)
+**Baseado na spec:** 2.0 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; próxima: T-023 (fase 5, envelope do Dia 2, spec 2.0; T-023 a T-033 abertas))
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -183,11 +183,12 @@ D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011)
 
 ### Política por centro de custo (RN-014)
 
-- [ ] **T-022** — Ler e validar o arquivo de política
+- [x] **T-022** — Ler e validar o arquivo de política
   - **Atende:** RN-014 (formato e erros estruturais), AMB-016, AMB-022, D-009
   - **Depende de:** T-021
   - **Aceite:** o `politica-v4.json` de `exemplos/envelope/` é lido para um modelo imutável (padrão, centros, nota fiscal, acréscimo, versão e vigência), sem constantes no código. Testes: `rn014_le_politica_v4_do_envelope`, `rn014_politica_sem_padrao_aborta`, `rn014_limite_negativo_aborta`, `rn014_periodicidade_desconhecida_aborta`, `rn014_nota_fiscal_ausente_ou_negativa_aborta`, `rn014_acrescimo_nao_numerico_aborta`, `rn014_moeda_base_diferente_de_brl_aborta`, `rn014_centros_duplicados_apos_normalizar_abortam`, `rn014_json_malformado_aborta`.
-  - **Commit:** `<hash preenchido depois>`
+  - **Desvio temporário de nome:** o modelo imutável se chama `PoliticaReembolso` (e o leitor, `LeitorPolitica`), não `Politica` como no plano (DT-012), porque `Politica` ainda é a classe de constantes da v3, usada pelas etapas. Ela sai quando as T-024 a T-026 migrarem as etapas para a política lida do arquivo. A renomeação final é decidida na T-033.
+  - **Commit:** `3975bff`
 
 - [ ] **T-023** — Escolher a tabela do centro de custo
   - **Atende:** RN-014 (tabela aplicável), AMB-017, AMB-018
