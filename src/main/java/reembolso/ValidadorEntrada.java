@@ -171,7 +171,7 @@ public final class ValidadorEntrada {
     private static Item validarItem(int posicao, JsonNode elemento) {
         // Elemento que não é um objeto: item inválido com todos os campos nulos.
         if (elemento == null || !elemento.isObject()) {
-            return new Item(posicao, null, null, null, null, "", null, null, null, null, false,
+            return new Item(posicao, null, null, null, null, "", null, null, null, null, null, false,
                     "Item inválido: o elemento da lista de despesas não é um objeto");
         }
 
@@ -192,10 +192,15 @@ public final class ValidadorEntrada {
 
         // valor: obrigatório e número. Texto e verdadeiro/falso não são números.
         BigDecimal valorLancado = lerValor(elemento.get("valor"), falhas);
-        BigDecimal valorConsiderado = valorLancado == null ? null : Normalizacao.arredondar(valorLancado);
 
         // moeda: opcional. Ausente ou vazia vale BRL. Não texto, ou sem três letras, invalida (RN-015, AMB-023).
         String moeda = lerMoeda(elemento.get("moeda"), falhas);
+
+        // BRL não se converte: o valor considerado é o lançado arredondado e a taxa é 1,00. Moeda estrangeira
+        // fica sem valor considerado e sem taxa até o motor converter (RN-015): é ele quem tem o câmbio.
+        boolean emReais = Cambio.BRL.equals(moeda);
+        BigDecimal valorConsiderado = valorLancado == null || !emReais ? null : Normalizacao.arredondar(valorLancado);
+        BigDecimal taxaAplicada = emReais ? Cambio.TAXA_BRL : null;
 
         // tem_nota_fiscal: opcional (ausente = falso). null ou diferente de verdadeiro/falso invalida.
         boolean temNotaFiscal = lerNotaFiscal(elemento.get("tem_nota_fiscal"), falhas);
@@ -203,7 +208,7 @@ public final class ValidadorEntrada {
         String categoriaNormalizada = categoria == null ? null : Normalizacao.normalizarCategoria(categoria);
 
         return new Item(posicao, id, categoria, categoriaNormalizada, data, descricao == null ? "" : descricao,
-                fornecedor, valorLancado, valorConsiderado, moeda, temNotaFiscal, falhas.primeira);
+                fornecedor, valorLancado, valorConsiderado, moeda, taxaAplicada, temNotaFiscal, falhas.primeira);
     }
 
     /** Texto obrigatório. Devolve nulo, e registra a falha, se ausente, nulo ou não texto. */

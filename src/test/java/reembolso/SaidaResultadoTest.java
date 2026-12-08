@@ -354,7 +354,7 @@ class SaidaResultadoTest {
         assertEquals(
                 List.of("DENTRO_DO_LIMITE", "DADO_INVALIDO", "ESTORNO_IGNORADO", "CATEGORIA_FORA_DA_POLITICA",
                         "FORA_DO_PERIODO", "SEM_NOTA_FISCAL", "DUPLICATA", "LIMITE_DIARIO",
-                        "LIMITE_DIARIO_ESGOTADO", "LIMITE_HOSPEDAGEM"),
+                        "LIMITE_DIARIO_ESGOTADO", "LIMITE_HOSPEDAGEM", "TAXA_DE_CAMBIO_AUSENTE"),
                 Arrays.stream(CodigoMotivo.values()).map(Enum::name).toList());
     }
 

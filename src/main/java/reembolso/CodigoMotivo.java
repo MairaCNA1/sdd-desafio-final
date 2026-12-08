@@ -34,5 +34,8 @@ public enum CodigoMotivo {
     LIMITE_DIARIO_ESGOTADO,
 
     /** RN-011, parcial: excedente cortado ao teto de hospedagem. */
-    LIMITE_HOSPEDAGEM
+    LIMITE_HOSPEDAGEM,
+
+    /** RN-015: moeda sem taxa de câmbio na data da despesa nem antes dela. */
+    TAXA_DE_CAMBIO_AUSENTE
 }

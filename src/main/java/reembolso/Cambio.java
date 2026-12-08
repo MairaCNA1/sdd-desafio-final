@@ -21,7 +21,8 @@ public final class Cambio {
     /** A moeda dos limites e da saída (spec, RN-015). */
     public static final String BRL = "BRL";
 
-    private static final BigDecimal TAXA_BRL = new BigDecimal("1.00");
+    /** A taxa de {@code BRL}: 1,00. */
+    public static final BigDecimal TAXA_BRL = new BigDecimal("1.00");
 
     private static final Cambio VAZIO = new Cambio(new TreeMap<>());
 

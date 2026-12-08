@@ -71,7 +71,16 @@ public final class CoberturaViagem {
     private static boolean cobre(Item item) {
         return item.valido()
                 && Politica.CATEGORIA_HOSPEDAGEM.equals(item.categoriaNormalizada())
-                && item.valorConsiderado().signum() >= 0;
+                && sinal(item) >= 0;
+    }
+
+    /**
+     * O sinal do valor em reais. A hospedagem sem taxa de câmbio não tem valor considerado, e o sinal
+     * do valor lançado vale (a taxa é sempre positiva): ela ainda cobre os dias, como a recusada por
+     * outro motivo (RN-009).
+     */
+    private static int sinal(Item item) {
+        return (item.valorConsiderado() != null ? item.valorConsiderado() : item.valorLancado()).signum();
     }
 
     private static Intervalo intervaloDe(Item item) {

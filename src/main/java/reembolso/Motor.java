@@ -14,6 +14,7 @@ import java.util.List;
 public final class Motor {
 
     private final PoliticaReembolso politica;
+    private final Cambio cambio;
     private final List<Etapa> etapas;
 
     /**
@@ -24,9 +25,14 @@ public final class Motor {
         this(Politica.v3());
     }
 
-    /** O motor com a política lida do arquivo e as etapas, na ordem da seção 8. */
+    /** O motor com a política lida do arquivo, sem arquivo de câmbio (só {@code BRL} é calculada). */
     public Motor(PoliticaReembolso politica) {
-        this(politica, List.of(
+        this(politica, Cambio.vazio());
+    }
+
+    /** O motor com a política e o câmbio lidos dos arquivos e as etapas, na ordem da seção 8. */
+    public Motor(PoliticaReembolso politica, Cambio cambio) {
+        this(politica, cambio, List.of(
                 new EtapaEstorno(),
                 new EtapaCategoria(),
                 new EtapaPeriodo(),
@@ -41,9 +47,15 @@ public final class Motor {
         this(Politica.v3(), etapas);
     }
 
-    /** O motor com política e etapas escolhidas. */
+    /** O motor com política e etapas escolhidas, sem arquivo de câmbio. */
     Motor(PoliticaReembolso politica, List<Etapa> etapas) {
+        this(politica, Cambio.vazio(), etapas);
+    }
+
+    /** O motor com política, câmbio e etapas escolhidas. */
+    Motor(PoliticaReembolso politica, Cambio cambio, List<Etapa> etapas) {
         this.politica = politica;
+        this.cambio = cambio;
         this.etapas = List.copyOf(etapas);
     }
 
@@ -71,9 +83,28 @@ public final class Motor {
                 throw new IllegalStateException(
                         "O item " + itens.get(i).posicao() + " terminou sem decisão: toda despesa precisa de um motivo");
             }
-            resultados.add(ItemResultado.de(itens.get(i), decisao));
+            resultados.add(ItemResultado.de(contexto.itens().get(i), decisao));
         }
         return ResultadoCalculo.de(colaboradorId, periodo.competencia(), resultados);
+    }
+
+    /**
+     * Etapa 1 (RN-015): converte para reais o valor dos itens válidos em moeda estrangeira, com a taxa
+     * da data (ou a mais recente anterior). O valor lançado é multiplicado pela taxa e arredondado uma
+     * só vez (AMB-026). O item sem taxa fica sem valor considerado e sem taxa: o motor o recusa.
+     */
+    private List<Item> converter(List<Item> itens) {
+        List<Item> convertidos = new ArrayList<>();
+        for (Item item : itens) {
+            if (!item.valido() || Cambio.BRL.equals(item.moeda())) {
+                convertidos.add(item);
+                continue;
+            }
+            convertidos.add(cambio.taxa(item.moeda(), item.data())
+                    .map(taxa -> item.comConversao(taxa, Normalizacao.converter(item.valorLancado(), taxa)))
+                    .orElse(item));
+        }
+        return convertidos;
     }
 
     /**
@@ -90,12 +121,22 @@ public final class Motor {
 
     /** Como {@link #avaliar(Periodo, List)}, com a tabela de limites já escolhida (RN-014). */
     public Contexto avaliar(Periodo periodo, List<Item> itens, PoliticaReembolso.TabelaAplicavel tabela) {
-        Contexto contexto = new Contexto(periodo, itens, politica, tabela);
+        Contexto contexto = new Contexto(periodo, converter(itens), politica, tabela);
 
-        for (int i = 0; i < itens.size(); i++) {
-            Item item = itens.get(i);
+        // Etapa 0 (RN-001): o item inválido é decidido primeiro.
+        for (int i = 0; i < contexto.itens().size(); i++) {
+            Item item = contexto.itens().get(i);
             if (!item.valido()) {
                 contexto.decidir(i, Decisao.dadoInvalido(item.motivoInvalido()));
+            }
+        }
+
+        // Etapa 1 (RN-015): o item que não pôde ser convertido é recusado aqui, antes de qualquer outra regra.
+        for (int i = 0; i < contexto.itens().size(); i++) {
+            Item item = contexto.itens().get(i);
+            if (contexto.emAvaliacao(i) && item.valorConsiderado() == null) {
+                contexto.decidir(i, Decisao.recusado(CodigoMotivo.TAXA_DE_CAMBIO_AUSENTE, "RN-015",
+                        "Sem taxa de câmbio para " + item.moeda() + " em " + item.data() + " nem antes dessa data"));
             }
         }
 

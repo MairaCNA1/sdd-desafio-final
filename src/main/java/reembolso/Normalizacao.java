@@ -25,6 +25,15 @@ public final class Normalizacao {
     }
 
     /**
+     * RN-015: o valor considerado de uma despesa em moeda estrangeira. Converte o valor exato
+     * ({@code valor lançado × taxa}) e arredonda uma só vez, a 2 casas, meio para cima (AMB-026).
+     * Arredondar o lançado antes de converter daria outro resultado.
+     */
+    public static BigDecimal converter(BigDecimal valorLancado, BigDecimal taxa) {
+        return arredondar(valorLancado.multiply(taxa));
+    }
+
+    /**
      * RN-003: a categoria é comparada ignorando maiúsculas e espaços nas pontas,
      * e nada além disso. Não remove acentos, não troca separadores e não
      * reconhece sinônimos (AMB-010). A conversão para minúsculas não depende do
