@@ -12,9 +12,12 @@ import java.util.List;
  *
  * <p>A cobertura vai da data da hospedagem por N dias consecutivos, contando a
  * própria data (N vem da RN-011, {@link LeitorDiarias}). Conta qualquer
- * hospedagem de categoria reconhecida, mesmo se for recusada, inclusive por
- * {@code FORA_DO_PERIODO}. Não contam hospedagem {@code DADO_INVALIDO} nem
- * estorno de hospedagem (valor considerado negativo). Valor zero conta.
+ * hospedagem de categoria que conste na tabela aplicável (RN-014), inclusive com
+ * limite 0,00, mesmo se for recusada: por {@code FORA_DO_PERIODO}, por
+ * {@code CATEGORIA_FORA_DA_POLITICA} (limite 0,00) ou por falta de taxa de câmbio. Não contam
+ * hospedagem {@code DADO_INVALIDO}, hospedagem que a tabela aplicável não lista (o
+ * {@code CC-ADM}, por exemplo) nem estorno de hospedagem (valor considerado negativo).
+ * Valor zero conta.
  *
  * <p>Guarda um intervalo por hospedagem, nunca os dias um a um (DT-007), e o
  * fim do intervalo é limitado ao maior dia que o calendário aceita. Assim um N
@@ -35,15 +38,24 @@ public final class CoberturaViagem {
         this.intervalos = List.copyOf(intervalos);
     }
 
-    /** A cobertura das hospedagens entre os itens, na ordem da entrada. */
-    public static CoberturaViagem de(List<Item> itens) {
+    /**
+     * A cobertura das hospedagens entre os itens, na ordem da entrada, com a tabela de limites
+     * aplicável: só conta a hospedagem se a tabela lista a categoria (RN-009, AMB-019).
+     */
+    public static CoberturaViagem de(List<Item> itens, PoliticaReembolso.TabelaAplicavel tabela) {
+        boolean tabelaListaHospedagem = tabela.regra(Politica.CATEGORIA_HOSPEDAGEM) != null;
         List<Intervalo> intervalos = new ArrayList<>();
         for (Item item : itens) {
-            if (cobre(item)) {
+            if (tabelaListaHospedagem && cobre(item)) {
                 intervalos.add(intervaloDe(item));
             }
         }
         return new CoberturaViagem(intervalos);
+    }
+
+    /** A cobertura com a tabela padrão da política v3 (transitório, até a T-031). */
+    public static CoberturaViagem de(List<Item> itens) {
+        return de(itens, Politica.v3().escolher(null));
     }
 
     /** O dia é de viagem se algum intervalo de hospedagem o cobre. */

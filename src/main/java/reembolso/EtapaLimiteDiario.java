@@ -37,7 +37,7 @@ public final class EtapaLimiteDiario implements Etapa {
 
     @Override
     public void aplicar(Contexto contexto) {
-        CoberturaViagem viagem = CoberturaViagem.de(contexto.itens());
+        CoberturaViagem viagem = CoberturaViagem.de(contexto.itens(), contexto.tabela());
         Map<Dia, BigDecimal> saldos = new HashMap<>();
 
         for (int i = 0; i < contexto.itens().size(); i++) {
