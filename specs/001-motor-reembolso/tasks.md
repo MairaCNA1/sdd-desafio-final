@@ -234,7 +234,7 @@ D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011)
   - **Depende de:** T-027, T-028, T-026
   - **Aceite:** `rn015_converte_valor_exato_e_arredonda_uma_vez` (22 EUR × 5,93 → 130,46), `rn015_14_50_eur_vira_85_26`, `rn015_e004_usa_cotacao_de_17_07`, `rn015_sem_taxa_e_recusado_com_taxa_de_cambio_ausente` (e-006), `rn015_sem_arquivo_de_cambio_so_brl_e_calculada`, `rn015_item_sem_taxa_nao_e_avaliado_como_estorno_nem_duplicata`, `rn007_40_usd_vira_220_e_sem_nota_e_recusado` (e-005), `rn008_moedas_diferentes_nao_sao_duplicatas`, `rn004_estorno_em_moeda_estrangeira_e_convertido_e_ignorado`, `rn009_hospedagem_sem_taxa_ainda_cobre_viagem`.
   - **Commit:** `c95626d`
-  - **Correção posterior (D-012, AMB-030):** a taxa do item com data inválida fica nula, também em `BRL`. Testes: `rn015_brl_com_data_invalida_sai_sem_taxa`, `saida_data_invalida_deixa_taxa_nula_ate_em_brl`. Commit: `<hash preenchido depois>`
+  - **Correção posterior (D-012, AMB-030):** a taxa do item com data inválida fica nula, também em `BRL`. Testes: `rn015_brl_com_data_invalida_sai_sem_taxa`, `saida_data_invalida_deixa_taxa_nula_ate_em_brl`. Commit: `d696b75`
 
 ### Saída, CLI e fechamento
 
