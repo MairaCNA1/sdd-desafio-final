@@ -7,11 +7,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Etapa 7 da spec (seção 8), RN-010: limite diário de alimentação e transporte.
+ * Etapa 7 da spec (seção 8), RN-010: limite diário das categorias de periodicidade {@code dia}.
  *
- * <p>O limite é por categoria e por dia: 60,00 para alimentação e 80,00 para
- * transporte, e 90,00 e 120,00 em dia de viagem (RN-009, {@link CoberturaViagem}).
- * Os itens ainda em avaliação consomem o saldo do dia na ordem da entrada, e
+ * <p>O limite é por categoria e por dia e vem da tabela aplicável (RN-014): na política padrão,
+ * 60,00 para alimentação e 80,00 para transporte. Em dia de viagem (RN-009, {@link CoberturaViagem}),
+ * alimentação e transporte recebem o acréscimo percentual da política (50%: 90,00 e 120,00 no padrão).
+ * As demais categorias de periodicidade {@code dia}, como a representação, não recebem acréscimo
+ * (AMB-020 e AMB-021). Os itens ainda em avaliação consomem o saldo do dia na ordem da entrada, e
  * cada um recebe {@code min(valor considerado, saldo)}. Item recusado ou ignorado
  * antes desta etapa não consome limite, porque só os itens em avaliação chegam aqui.
  *
@@ -43,16 +45,15 @@ public final class EtapaLimiteDiario implements Etapa {
                 continue;
             }
             Item item = contexto.itens().get(i);
-            BigDecimal limiteBase = limiteBase(item.categoriaNormalizada());
-            if (limiteBase == null) {
+            PoliticaReembolso.Regra regra = contexto.regra(item.categoriaNormalizada());
+            if (regra == null || regra.periodicidade() != PoliticaReembolso.Periodicidade.DIA) {
                 continue;
             }
 
             boolean diaDeViagem = viagem.diaDeViagem(item.data());
-            BigDecimal limite = diaDeViagem
-                    ? limiteBase.multiply(Politica.FATOR_DIA_DE_VIAGEM).setScale(Normalizacao.CASAS_DECIMAIS,
-                            RoundingMode.HALF_UP)
-                    : limiteBase;
+            BigDecimal limite = diaDeViagem && recebeAcrescimo(item.categoriaNormalizada())
+                    ? comAcrescimo(regra.limite(), contexto.politica().acrescimoEmViagemPercentual())
+                    : comDuasCasas(regra.limite());
             Detalhes detalhes = new Detalhes.LimiteDiario(limite, diaDeViagem);
 
             Dia dia = new Dia(item.categoriaNormalizada(), item.data());
@@ -82,15 +83,30 @@ public final class EtapaLimiteDiario implements Etapa {
                 "Limite diário de " + nomeDaCategoria(item.categoriaNormalizada()) + " já consumido", detalhes);
     }
 
-    private static BigDecimal limiteBase(String categoriaNormalizada) {
-        return switch (categoriaNormalizada) {
-            case Politica.CATEGORIA_ALIMENTACAO -> Politica.LIMITE_DIARIO_ALIMENTACAO;
-            case Politica.CATEGORIA_TRANSPORTE -> Politica.LIMITE_DIARIO_TRANSPORTE;
-            default -> null;
-        };
+    /** O acréscimo de viagem vale só para alimentação e transporte (AMB-009 e AMB-020). */
+    private static boolean recebeAcrescimo(String categoriaNormalizada) {
+        return Politica.CATEGORIA_ALIMENTACAO.equals(categoriaNormalizada)
+                || Politica.CATEGORIA_TRANSPORTE.equals(categoriaNormalizada);
+    }
+
+    /** {@code limite × (100 + percentual) / 100}, em decimal exato, arredondado a 2 casas. */
+    private static BigDecimal comAcrescimo(BigDecimal limite, BigDecimal percentual) {
+        return limite.multiply(BigDecimal.valueOf(100).add(percentual))
+                .divide(BigDecimal.valueOf(100), Normalizacao.CASAS_DECIMAIS, RoundingMode.HALF_UP);
+    }
+
+    /** O limite com no mínimo 2 casas, como o resto dos valores monetários. */
+    private static BigDecimal comDuasCasas(BigDecimal limite) {
+        return limite.scale() < Normalizacao.CASAS_DECIMAIS
+                ? limite.setScale(Normalizacao.CASAS_DECIMAIS)
+                : limite;
     }
 
     private static String nomeDaCategoria(String categoriaNormalizada) {
-        return Politica.CATEGORIA_ALIMENTACAO.equals(categoriaNormalizada) ? "alimentação" : "transporte";
+        return switch (categoriaNormalizada) {
+            case Politica.CATEGORIA_ALIMENTACAO -> "alimentação";
+            case Politica.CATEGORIA_TRANSPORTE -> "transporte";
+            default -> categoriaNormalizada;
+        };
     }
 }

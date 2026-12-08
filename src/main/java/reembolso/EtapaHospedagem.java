@@ -4,9 +4,11 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 /**
- * Etapa 7 da spec (seção 8), RN-011: teto de hospedagem.
+ * Etapa 7 da spec (seção 8), RN-011: teto das categorias de periodicidade {@code diaria}
+ * (a hospedagem).
  *
- * <p>N é lido da descrição ({@link LeitorDiarias}), e o teto é N × 250,00. Cada
+ * <p>N é lido da descrição ({@link LeitorDiarias}), e o teto é N × o limite por diária da
+ * tabela aplicável (RN-014): 250,00 no padrão e 400,00 no {@code CC-COMERCIAL}. Cada
  * despesa é avaliada isoladamente: duas hospedagens na mesma data têm, cada uma,
  * o seu teto, e a ampliação de viagem (RN-009) não se aplica. O pago é
  * {@code min(valor considerado, teto)}.
@@ -27,12 +29,16 @@ public final class EtapaHospedagem extends EtapaPorItem {
 
     @Override
     protected Decisao avaliar(Item item, Contexto contexto) {
-        if (!Politica.CATEGORIA_HOSPEDAGEM.equals(item.categoriaNormalizada())) {
+        PoliticaReembolso.Regra regra = contexto.regra(item.categoriaNormalizada());
+        if (regra == null || regra.periodicidade() != PoliticaReembolso.Periodicidade.DIARIA) {
             return null;
         }
 
         BigInteger diarias = LeitorDiarias.ler(item.descricao());
-        BigDecimal teto = Politica.TETO_HOSPEDAGEM_POR_DIARIA.multiply(new BigDecimal(diarias));
+        BigDecimal teto = regra.limite().multiply(new BigDecimal(diarias));
+        if (teto.scale() < Normalizacao.CASAS_DECIMAIS) {
+            teto = teto.setScale(Normalizacao.CASAS_DECIMAIS);
+        }
         Detalhes detalhes = new Detalhes.LimiteHospedagem(teto, diarias);
 
         BigDecimal considerado = item.valorConsiderado();
