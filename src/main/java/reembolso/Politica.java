@@ -1,6 +1,7 @@
 package reembolso;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 /**
  * Constantes da política de reembolso v3, num único lugar (plan.md, seção 4 e DT-004).
@@ -33,6 +34,22 @@ public final class Politica {
     public static final BigDecimal LIMITE_NOTA_FISCAL = new BigDecimal("100.00");
 
     private Politica() {
+    }
+
+    /**
+     * A política v3 como {@link PoliticaReembolso}: a tabela padrão com os valores das constantes
+     * acima, sem centros de custo. Transitória (DT-012): serve ao {@code Motor()} sem argumentos e
+     * aos testes, até a T-031 passar a exigir o arquivo de política no comando.
+     */
+    public static PoliticaReembolso v3() {
+        Map<String, PoliticaReembolso.Regra> padrao = Map.of(
+                CATEGORIA_ALIMENTACAO,
+                new PoliticaReembolso.Regra(LIMITE_DIARIO_ALIMENTACAO, PoliticaReembolso.Periodicidade.DIA),
+                CATEGORIA_TRANSPORTE,
+                new PoliticaReembolso.Regra(LIMITE_DIARIO_TRANSPORTE, PoliticaReembolso.Periodicidade.DIA),
+                CATEGORIA_HOSPEDAGEM,
+                new PoliticaReembolso.Regra(TETO_HOSPEDAGEM_POR_DIARIA, PoliticaReembolso.Periodicidade.DIARIA));
+        return new PoliticaReembolso("v3", null, padrao, Map.of(), LIMITE_NOTA_FISCAL, new BigDecimal("50"));
     }
 
     /**

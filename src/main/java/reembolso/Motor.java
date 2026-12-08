@@ -13,11 +13,20 @@ import java.util.List;
  */
 public final class Motor {
 
+    private final PoliticaReembolso politica;
     private final List<Etapa> etapas;
 
-    /** O motor com as etapas da política, na ordem da seção 8. */
+    /**
+     * O motor com a política v3 e as etapas, na ordem da seção 8. Transitório: até a T-031
+     * (comando com {@code --politica}), esta é a política em uso quando nenhuma é informada.
+     */
     public Motor() {
-        this(List.of(
+        this(Politica.v3());
+    }
+
+    /** O motor com a política lida do arquivo e as etapas, na ordem da seção 8. */
+    public Motor(PoliticaReembolso politica) {
+        this(politica, List.of(
                 new EtapaEstorno(),
                 new EtapaCategoria(),
                 new EtapaPeriodo(),
@@ -27,8 +36,14 @@ public final class Motor {
                 new EtapaHospedagem()));
     }
 
-    /** O motor com etapas escolhidas, para os testes da ordem do pipeline. */
+    /** O motor com etapas escolhidas e a política v3, para os testes da ordem do pipeline. */
     Motor(List<Etapa> etapas) {
+        this(Politica.v3(), etapas);
+    }
+
+    /** O motor com política e etapas escolhidas. */
+    Motor(PoliticaReembolso politica, List<Etapa> etapas) {
+        this.politica = politica;
         this.etapas = List.copyOf(etapas);
     }
 
@@ -46,7 +61,8 @@ public final class Motor {
         String colaboradorId = ValidadorEntrada.lerColaboradorId(raiz);
         List<Item> itens = ValidadorEntrada.validarItens(raiz.get("despesas"));
 
-        Contexto contexto = avaliar(periodo, itens);
+        PoliticaReembolso.TabelaAplicavel tabela = politica.escolher(ValidadorEntrada.lerCentroCusto(raiz));
+        Contexto contexto = avaliar(periodo, itens, tabela);
 
         List<ItemResultado> resultados = new ArrayList<>();
         for (int i = 0; i < itens.size(); i++) {
@@ -69,7 +85,12 @@ public final class Motor {
      *     não foi decidido por nenhuma das etapas aplicadas
      */
     public Contexto avaliar(Periodo periodo, List<Item> itens) {
-        Contexto contexto = new Contexto(periodo, itens);
+        return avaliar(periodo, itens, politica.escolher(null));
+    }
+
+    /** Como {@link #avaliar(Periodo, List)}, com a tabela de limites já escolhida (RN-014). */
+    public Contexto avaliar(Periodo periodo, List<Item> itens, PoliticaReembolso.TabelaAplicavel tabela) {
+        Contexto contexto = new Contexto(periodo, itens, politica, tabela);
 
         for (int i = 0; i < itens.size(); i++) {
             Item item = itens.get(i);

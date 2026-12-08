@@ -14,12 +14,32 @@ public final class Contexto {
 
     private final Periodo periodo;
     private final List<Item> itens;
+    private final PoliticaReembolso politica;
+    private final PoliticaReembolso.TabelaAplicavel tabela;
     private final Decisao[] decisoes;
 
-    public Contexto(Periodo periodo, List<Item> itens) {
+    public Contexto(Periodo periodo, List<Item> itens, PoliticaReembolso politica,
+            PoliticaReembolso.TabelaAplicavel tabela) {
         this.periodo = periodo;
         this.itens = List.copyOf(itens);
+        this.politica = politica;
+        this.tabela = tabela;
         this.decisoes = new Decisao[itens.size()];
+    }
+
+    /** A política lida do arquivo (RN-014). */
+    public PoliticaReembolso politica() {
+        return politica;
+    }
+
+    /** A tabela de limites que vale para o colaborador desta execução (RN-014). */
+    public PoliticaReembolso.TabelaAplicavel tabela() {
+        return tabela;
+    }
+
+    /** A regra da categoria (já normalizada) na tabela aplicável, ou nulo se ela não a lista. */
+    public PoliticaReembolso.Regra regra(String categoriaNormalizada) {
+        return tabela.regra(categoriaNormalizada);
     }
 
     public Periodo periodo() {

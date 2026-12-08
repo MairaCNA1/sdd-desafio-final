@@ -103,7 +103,7 @@ class Secao8OrdemTest {
 
     @Test
     void secao8_item_decidido_nao_e_decidido_de_novo() {
-        Contexto contexto = new Contexto(EntradaDeTeste.JULHO, doisItens());
+        Contexto contexto = new Contexto(EntradaDeTeste.JULHO, doisItens(), Politica.v3(), Politica.v3().escolher(null));
         contexto.decidir(0, Decisao.recusado(CodigoMotivo.DUPLICATA, "RN-008", "x"));
 
         assertThrows(IllegalStateException.class,

@@ -1,5 +1,6 @@
 package reembolso;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +24,39 @@ public final class PoliticaReembolso {
 
     /** Uma categoria da tabela: limite em reais (0,00 = não reembolsável) e periodicidade. */
     public record Regra(BigDecimal limite, Periodicidade periodicidade) {
+    }
+
+    /** De onde veio a tabela que valeu (spec, seção 4: {@code politica_aplicada.origem}). */
+    public enum Origem {
+        CENTRO_CUSTO("centro_custo"),
+        PADRAO("padrao");
+
+        private final String texto;
+
+        Origem(String texto) {
+            this.texto = texto;
+        }
+
+        /** O valor escrito na saída. */
+        public String texto() {
+            return texto;
+        }
+    }
+
+    /**
+     * A tabela de limites que vale para o colaborador (RN-014).
+     *
+     * @param regras categoria normalizada → regra
+     * @param origem {@code CENTRO_CUSTO} quando a tabela é a do centro, {@code PADRAO} caso contrário
+     * @param centroCusto o centro de custo da entrada, sem espaços nas pontas; nulo se ausente, vazio ou
+     *     que não seja texto
+     */
+    public record TabelaAplicavel(Map<String, Regra> regras, Origem origem, String centroCusto) {
+
+        /** A regra da categoria (já normalizada), ou nulo se a tabela não a lista (RN-005). */
+        public Regra regra(String categoriaNormalizada) {
+            return regras.get(categoriaNormalizada);
+        }
     }
 
     private final String versao;
@@ -71,6 +105,24 @@ public final class PoliticaReembolso {
     /** Acréscimo, em %, sobre alimentação e transporte em dia de viagem (RN-010). */
     public BigDecimal acrescimoEmViagemPercentual() {
         return acrescimoEmViagemPercentual;
+    }
+
+    /**
+     * RN-014: a tabela aplicável é a do centro de custo, se ele consta na política, e a
+     * padrão em qualquer outro caso (centro ausente, nulo, vazio, que não é texto, ou que
+     * não consta). A tabela do centro substitui a padrão por inteiro, sem herdar (AMB-018).
+     *
+     * @param centroCusto o valor de {@code colaborador.centro_custo}, ou nulo se o campo não existe
+     */
+    public TabelaAplicavel escolher(JsonNode centroCusto) {
+        if (centroCusto == null || !centroCusto.isTextual() || centroCusto.textValue().isBlank()) {
+            return new TabelaAplicavel(padrao, Origem.PADRAO, null);
+        }
+        String nome = centroCusto.textValue().strip();
+        Map<String, Regra> doCentro = centrosCusto.get(chaveCentroCusto(nome));
+        return doCentro != null
+                ? new TabelaAplicavel(doCentro, Origem.CENTRO_CUSTO, nome)
+                : new TabelaAplicavel(padrao, Origem.PADRAO, nome);
     }
 
     /** Chave de comparação do centro de custo: ignora maiúsculas e espaços nas pontas (AMB-017). */

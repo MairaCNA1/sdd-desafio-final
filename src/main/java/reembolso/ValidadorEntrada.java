@@ -122,6 +122,22 @@ public final class ValidadorEntrada {
         return id != null && id.isTextual() ? id.textValue() : null;
     }
 
+    /**
+     * O {@code colaborador.centro_custo} da entrada, ou nulo se não existe. Não valida o tipo:
+     * centro ausente, nulo, vazio ou que não é texto vale a política padrão (RN-014), então
+     * quem escolhe a tabela decide ({@link PoliticaReembolso#escolher}).
+     */
+    public static JsonNode lerCentroCusto(JsonNode raiz) {
+        if (raiz == null || !raiz.isObject()) {
+            return null;
+        }
+        JsonNode colaborador = raiz.get("colaborador");
+        if (colaborador == null || !colaborador.isObject()) {
+            return null;
+        }
+        return colaborador.get("centro_custo");
+    }
+
     // ---- Erros de item (T-004) ----
 
     /**
