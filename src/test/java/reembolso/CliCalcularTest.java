@@ -17,8 +17,9 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Comando {@code calcular} (spec, seção 4; RN-001; DT-008 e DT-011). Chama
  * {@link Main#executar} com arquivos em um diretório temporário. Os esperados vêm
- * da spec: o exemplo oficial (total 815,43), erro estrutural sem resultado e
- * código de saída 1, e UTF-8 na leitura e na gravação.
+ * da spec 2.0: o exemplo oficial (total 351,43 sob o centro de custo que o arquivo traz,
+ * e 815,43 sem centro de custo, tabelas 9.2 e 9.1), erro estrutural sem resultado e
+ * código de saída 1, e UTF-8 na leitura e na gravação. A política é obrigatória (T-031).
  */
 class CliCalcularTest {
 
@@ -49,6 +50,9 @@ class CliCalcularTest {
                 + String.join(", ", despesas) + "]}";
     }
 
+    /** A política do envelope (a v4): o comando exige o arquivo de política em toda execução. */
+    private static final String POLITICA = "exemplos/envelope/politica-v4.json";
+
     private static final String JULHO = "{\"competencia\": \"2026-07\", \"inicio\": \"2026-07-01\","
             + " \"fim\": \"2026-07-31\"}";
 
@@ -56,7 +60,7 @@ class CliCalcularTest {
     void cli_calcular_exemplo_oficial_grava_resultado() throws IOException {
         Path destino = pasta.resolve("resultado.json");
 
-        int codigo = rodar("calcular", "--input", "exemplos/despesas-exemplo.json", "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", "exemplos/despesas-exemplo.json", "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(0, codigo, erro());
         assertEquals("", erro());
@@ -64,14 +68,38 @@ class CliCalcularTest {
         JsonNode resultado = LeitorJson.ler(texto);
         assertEquals("c-0417", resultado.get("colaborador_id").textValue());
         assertEquals("2026-07", resultado.get("competencia").textValue());
-        assertEquals("815.43", resultado.get("total_reembolsavel").decimalValue().toPlainString());
+        // Tabela 9.2: o exemplo oficial sob CC-ENG-PLATAFORMA, o centro que o próprio arquivo traz.
+        assertEquals("351.43", resultado.get("total_reembolsavel").decimalValue().toPlainString());
         assertEquals(14, resultado.get("itens").size());
         // O total e o valor lançado do d-011 saem escritos como na spec (2 casas e o original).
-        assertTrue(texto.matches("(?s).*\"total_reembolsavel\"\\s*:\\s*815\\.43\\b.*"), texto);
+        assertTrue(texto.matches("(?s).*\"total_reembolsavel\"\\s*:\\s*351\\.43\\b.*"), texto);
         assertTrue(texto.matches("(?s).*\"valor_lancado\"\\s*:\\s*33\\.333\\b.*"), texto);
         assertEquals("d-014", resultado.get("itens").get(13).get("id").textValue());
-        assertEquals("aprovado_parcial", resultado.get("itens").get(13).get("status").textValue());
+        assertEquals("aprovado", resultado.get("itens").get(13).get("status").textValue());
+        assertEquals("v4", resultado.get("politica_aplicada").get("versao").textValue());
+        assertEquals("CC-ENG-PLATAFORMA", resultado.get("politica_aplicada").get("centro_custo").textValue());
+        assertEquals("centro_custo", resultado.get("politica_aplicada").get("origem").textValue());
         assertTrue(bufferSaida.toString(StandardCharsets.UTF_8).contains(destino.toString()));
+    }
+
+    @Test
+    void cli_exemplo_oficial_sem_centro_de_custo_total_815_43() throws IOException {
+        // Tabela 9.1: a mesma entrada, sem centro_custo, vale a política padrão (os limites da v3).
+        JsonNode raiz = LeitorJson.ler(Files.readString(Path.of("exemplos", "despesas-exemplo.json"),
+                StandardCharsets.UTF_8));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) raiz.get("colaborador")).remove("centro_custo");
+        Path origem = escrever("sem-centro.json", raiz.toString());
+        Path destino = pasta.resolve("resultado.json");
+
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA,
+                "--output", destino.toString());
+
+        assertEquals(0, codigo, erro());
+        JsonNode resultado = LeitorJson.ler(Files.readString(destino, StandardCharsets.UTF_8));
+        assertEquals("815.43", resultado.get("total_reembolsavel").decimalValue().toPlainString());
+        assertEquals("padrao", resultado.get("politica_aplicada").get("origem").textValue());
+        assertTrue(resultado.get("politica_aplicada").get("centro_custo").isNull());
+        assertEquals("aprovado_parcial", resultado.get("itens").get(13).get("status").textValue());
     }
 
     @Test
@@ -81,7 +109,7 @@ class CliCalcularTest {
                 "{\"competencia\": \"2026-08\", \"inicio\": \"2026-07-01\", \"fim\": \"2026-07-31\"}"));
         Path destino = pasta.resolve("resultado.json");
 
-        int codigo = rodar("calcular", "--input", origem.toString(), "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(1, codigo);
         assertFalse(Files.exists(destino), "nenhum resultado é produzido");
@@ -95,7 +123,7 @@ class CliCalcularTest {
         Path origem = escrever("entrada.json", "{\"despesas\": []}");
         Path destino = escrever("resultado.json", "conteudo anterior");
 
-        int codigo = rodar("calcular", "--input", origem.toString(), "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(1, codigo);
         assertEquals("conteudo anterior", Files.readString(destino, StandardCharsets.UTF_8));
@@ -106,7 +134,7 @@ class CliCalcularTest {
         Path destino = pasta.resolve("resultado.json");
 
         int codigo = rodar("calcular", "--input", pasta.resolve("nao-existe.json").toString(),
-                "--output", destino.toString());
+                "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(1, codigo);
         assertFalse(Files.exists(destino));
@@ -118,7 +146,7 @@ class CliCalcularTest {
         Path origem = escrever("entrada.json", "{ isto nao e json");
         Path destino = pasta.resolve("resultado.json");
 
-        int codigo = rodar("calcular", "--input", origem.toString(), "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(1, codigo);
         assertFalse(Files.exists(destino));
@@ -130,7 +158,7 @@ class CliCalcularTest {
         Path origem = escrever("entrada.json", "");
         Path destino = pasta.resolve("resultado.json");
 
-        assertEquals(1, rodar("calcular", "--input", origem.toString(), "--output", destino.toString()));
+        assertEquals(1, rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString()));
         assertFalse(Files.exists(destino));
     }
 
@@ -141,7 +169,7 @@ class CliCalcularTest {
         Files.write(origem, new byte[] {'{', '"', 'a', '"', ':', '"', (byte) 0xE7, '"', '}'});
         Path destino = pasta.resolve("resultado.json");
 
-        int codigo = rodar("calcular", "--input", origem.toString(), "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(1, codigo);
         assertFalse(Files.exists(destino));
@@ -156,7 +184,7 @@ class CliCalcularTest {
                         + " \"fornecedor\": \"Pão de Açúcar\", \"descricao\": \"Café da manhã\"}"));
         Path destino = pasta.resolve("resultado.json");
 
-        int codigo = rodar("calcular", "--input", origem.toString(), "--output", destino.toString());
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString());
 
         assertEquals(0, codigo, erro());
         byte[] bytes = Files.readAllBytes(destino);
@@ -174,7 +202,7 @@ class CliCalcularTest {
         Path origem = escrever("entrada.json", entrada(JULHO));
         Path destino = pasta.resolve("resultado.json");
 
-        assertEquals(0, rodar("calcular", "--input", origem.toString(), "--output", destino.toString()));
+        assertEquals(0, rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString()));
 
         JsonNode resultado = LeitorJson.ler(Files.readString(destino, StandardCharsets.UTF_8));
         assertEquals("0.00", resultado.get("total_reembolsavel").decimalValue().toPlainString());
@@ -186,7 +214,7 @@ class CliCalcularTest {
         Path origem = escrever("entrada.json", entrada(JULHO));
         Path destino = pasta.resolve("resultado.json");
 
-        assertEquals(0, rodar("calcular", "--output", destino.toString(), "--input", origem.toString()));
+        assertEquals(0, rodar("calcular", "--politica", POLITICA, "--output", destino.toString(), "--input", origem.toString()));
         assertTrue(Files.exists(destino));
     }
 
@@ -198,11 +226,11 @@ class CliCalcularTest {
         assertEquals(2, rodar());
         assertEquals(2, rodar("calcular"));
         assertEquals(2, rodar("calcular", "--input", origem.toString()));
-        assertEquals(2, rodar("calcular", "--output", destino.toString()));
+        assertEquals(2, rodar("calcular", "--politica", POLITICA, "--output", destino.toString()));
         assertEquals(2, rodar("calcular", "--input", origem.toString(), "--output"));
-        assertEquals(2, rodar("calcular", "--input", origem.toString(), "--output", destino.toString(), "extra"));
+        assertEquals(2, rodar("calcular", "--input", origem.toString(), "--politica", POLITICA, "--output", destino.toString(), "extra"));
         assertEquals(2, rodar("calcular", "--input", origem.toString(), "--input", origem.toString(),
-                "--output", destino.toString()));
+                "--politica", POLITICA, "--output", destino.toString()));
         assertEquals(2, rodar("outro"));
         assertFalse(Files.exists(destino));
     }
@@ -211,7 +239,7 @@ class CliCalcularTest {
     void cli_saida_em_pasta_inexistente_falha() throws IOException {
         Path origem = escrever("entrada.json", entrada(JULHO));
 
-        int codigo = rodar("calcular", "--input", origem.toString(),
+        int codigo = rodar("calcular", "--input", origem.toString(), "--politica", POLITICA,
                 "--output", pasta.resolve("nao-existe").resolve("r.json").toString());
 
         assertEquals(1, codigo);
