@@ -6,7 +6,7 @@
 > Marque `[x]` conforme conclui — ao longo do caminho, não tudo no fim. O histórico
 > de quando cada task foi marcada é lido na correção.
 
-**Baseado na spec:** 2.1 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; T-024 concluída, `6da3628`; T-025 concluída, `55901f3`; T-026 concluída, `161dd0e`; T-027 concluída, `f0d3159`; T-028 concluída, `ca21d0a`; T-029 concluída, `c95626d`; T-030 concluída, `9e9553a`; T-031 concluída, `9f09860`; parada para /export)
+**Baseado na spec:** 2.1 · **Plano:** 2.0 · **Status:** em execução (T-001 concluída, `7d91230`; T-002 concluída, `27913be`; T-003 concluída, `1b15bf3`; T-004 concluída, `9f011fb`; T-005 concluída, `2cf0e23`; T-006 concluída, `ae7503b`; T-007 concluída, `e4a1477`; T-008 concluída, `d929c11`; T-009 concluída, `c4e9732`; T-010 concluída, `12fb97d`; T-011 concluída, `6b1b899`; T-012 concluída, `1b576f0`; T-013 concluída, `ab77e64`; T-014 concluída, `d804ddc`; T-015 concluída, `c4828fb`; T-016 concluída, `ed7bfdc`; T-017 concluída, `4025707`; T-018 concluída, `ef26253`; T-019 concluída, `820bf55`; T-020 concluída, `744d138`; T-021 concluída, `891344c`; T-022 concluída, `3975bff`; T-023 concluída, `87ca8ac`; T-024 concluída, `6da3628`; T-025 concluída, `55901f3`; T-026 concluída, `161dd0e`; T-027 concluída, `f0d3159`; T-028 concluída, `ca21d0a`; T-029 concluída, `c95626d`; T-030 concluída, `9e9553a`; T-031 concluída, `9f09860`; T-032 concluída, `54a20a5`; parada para /export)
 
 **Formato do commit:** `feat(T-003): <descrição>` · `test(T-003): <descrição>` · `docs(tasks): conclui T-003 (<hash>)`
 
@@ -250,11 +250,11 @@ D-009 e D-010. O item C do comunicado (fila manual) está fora de escopo (D-011)
   - **Aceite:** `cli_politica_e_obrigatoria`, `cli_cambio_e_opcional`, `cli_politica_invalida_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_cambio_invalido_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_politica_inexistente_falha`, `cli_help_lista_politica_e_cambio`, `cli_le_politica_e_cambio_em_utf8`.
   - **Commit:** `9f09860`
 
-- [ ] **T-032** — Exemplos do envelope e regressão (seção 9 da spec 2.0)
+- [x] **T-032** — Exemplos do envelope e regressão (seção 9 da spec 2.0)
   - **Atende:** seção 9 (tabelas 9.1 a 9.4), AMB-013, D-009, D-010
   - **Depende de:** T-031
   - **Aceite:** `exemplo_oficial_sem_centro_custo_total_815_43` (9.1, regressão da v3), `exemplo_oficial_cc_eng_plataforma_total_351_43` (9.2), `envelope_cc_comercial_resultado_por_item_total_1948_26` (9.3), `envelope_cc_desconhecido_resultado_por_item_total_373_76` (9.4), `envelope_sem_cambio_so_brl_e_calculada`. O esperado vem das tabelas da spec, não do código.
-  - **Commit:** `<hash preenchido depois>`
+  - **Commit:** `54a20a5`
 
 - [ ] **T-033** — README, CLAUDE.md e fechamento da cobertura
   - **Atende:** rubrica (README que permite rodar), DP-D, todas as RN-001 a RN-015 e AMB-016 a AMB-029
