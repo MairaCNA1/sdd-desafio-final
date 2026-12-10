@@ -43,7 +43,8 @@ Se o que eu pedi não está coberto por nenhuma task, me avise em vez de impleme
 - Linguagem: Java 21 (`maven.compiler.release` = 21). Build: Maven. Testes: JUnit 5.
 - Dependência de execução: `jackson-databind` (só o modelo de árvore, `JsonNode`).
 - Empacotamento: Shade gera `target/reembolso.jar` executável.
-- Rodar: `java -jar target/reembolso.jar calcular --input <arquivo> --output <arquivo>`
+- Rodar: `java -jar target/reembolso.jar calcular --input <arquivo> --politica <arquivo> [--cambio <arquivo>] --output <arquivo>`
+  (`--politica` é obrigatório; sem `--cambio` só despesas em BRL são calculadas, DT-014)
 - Ajuda: `java -jar target/reembolso.jar --help`
 - Testes: `mvn test`
 - Build completo (compila, testa e gera o jar): `mvn package`
@@ -57,9 +58,12 @@ Se o que eu pedi não está coberto por nenhuma task, me avise em vez de impleme
 - `Main` é a única classe que faz I/O (arquivos e console). O núcleo (`Motor` e o
   resto) recebe dados já lidos e devolve o resultado, sem tocar arquivos (DT-002).
 - Regras de recusa são etapas (`Etapa`) em ordem fixa, e a primeira decisão vence (spec, seção 8).
-- Política (limites, constantes e códigos de motivo) vive em `Politica`, não espalhada (DT-004).
+- A política (limites por categoria, valor da nota fiscal, acréscimo de viagem) é dado lido de arquivo
+  (`--politica`), validado por `LeitorPolitica` e guardado em `PoliticaReembolso`; o câmbio vem de
+  `--cambio`, via `LeitorCambio` (DT-012, DT-014). Nenhum limite fica fixo no código. Os códigos de
+  motivo ficam em `CodigoMotivo`.
 - Erro estrutural de entrada: exceção `ErroEstrutural`. `Main` escreve em `stderr`,
-  sai com código 1 e não cria nem altera o arquivo de saída (DT-008).
+  sai com código 1 e não cria nem altera o arquivo de saída (DT-008). Vale também para política e câmbio inválidos.
 - Teste nomeado pela regra: `rn007_d004_100_01_sem_nota_e_recusado`, em classes como `Rn007NotaFiscalTest`.
 - Codificação: UTF-8 explícito em toda leitura e gravação (DT-011). O ambiente padrão é Cp1252.
 - Valores monetários: `BigDecimal` com `RoundingMode.HALF_UP`, lidos como decimal
@@ -75,6 +79,8 @@ Resumo da spec, seção 3 (o texto completo vale):
 - Não verifica a autenticidade da nota fiscal. Usa só o indicador de presença.
 - Processa um colaborador e um período por execução.
 - Não paga, não aprova manualmente e não integra com sistemas financeiros.
-- Não altera os limites da política (v3).
+- Não define os limites: vêm do arquivo de política da execução, que o sistema não altera.
+- Não implementa a fila de aprovação manual (item C do envelope).
+- Não estima taxa de câmbio: sem cotação, o item é recusado. Não confere o código de moeda contra a lista oficial.
 
 Regra que não está na spec: pare e pergunte, não implemente.

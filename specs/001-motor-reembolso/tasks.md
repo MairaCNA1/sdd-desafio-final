@@ -315,26 +315,29 @@ cada task está no campo **Aceite** dela.
 | RN-012 / AMB-014 | T-016 (`ed7bfdc`) | `Rn012TotalTest` · 8 | `rn012_total_soma_so_valores_aprovados`, `rn012_total_de_lista_vazia_e_zero` |
 | RN-013 / AMB-012 | T-018 (`ef26253`) | `Rn013DiaDaSemanaTest` · 4 | `rn013_d012_sabado_e_plantao_nao_muda_o_calculo` |
 | AMB-013 (ordem das regras) | T-007 (`e4a1477`), T-010 (`12fb97d`), T-017 (`4025707`) | `Secao8OrdemTest` · 6, `ExemploOficialTest` · 10 | `rn007_fora_do_periodo_e_sem_nota_recebe_fora_do_periodo`, `exemplo_oficial_resultado_por_item` |
-| Seção 4 (saída) e RN-012 (total 815,43) | T-006 (`ae7503b`), T-017 (`4025707`), T-019 (`820bf55`) | `SaidaResultadoTest` · 18, `CliCalcularTest` · 12, `ExemploOficialTest` · 10 | `saida_reproduz_o_exemplo_da_spec`, `exemplo_oficial_total_815_43`, `cli_calcular_exemplo_oficial_grava_resultado` |
+| Seção 4 (saída) e RN-012 (total 815,43) | T-006 (`ae7503b`), T-017 (`4025707`), T-019 (`820bf55`) | `SaidaResultadoTest` · 18, `CliCalcularTest` · 13, `ExemploOficialTest` · 10 | `saida_reproduz_o_exemplo_da_spec`, `exemplo_oficial_total_815_43`, `cli_calcular_exemplo_oficial_grava_resultado` |
 | Seção 7 (casos de borda) | T-018 (`ef26253`) | `Secao7BordaTest` · 10 | `secao7_itens_invalidos_nao_derrubam_o_calculo_dos_demais`, `secao7_mensagem_da_duplicata_cita_o_id_mantido` |
-| Seção 9 (critérios de aceite) | T-017 (`4025707`), T-019 (`820bf55`) | `ExemploOficialTest` · 10, `CliCalcularTest` · 12 | `exemplo_oficial_ordem_e_posicao_dos_itens`, `cli_erro_estrutural_sai_com_codigo_1_e_nao_cria_arquivo` |
+| Seção 9 (critérios de aceite) | T-017 (`4025707`), T-019 (`820bf55`) | `ExemploOficialTest` · 10, `CliCalcularTest` · 13 | `exemplo_oficial_ordem_e_posicao_dos_itens`, `cli_erro_estrutural_sai_com_codigo_1_e_nao_cria_arquivo` |
 | D-004 (P1 a P5) | T-004, T-006, T-010, T-014 | ver as tasks | `rn007_*`, `rn010_*`, `saida_*` |
 | D-007 (`valor_lancado`) | T-006 (`ae7503b`) | `SaidaResultadoTest` | `saida_valor_lancado_preserva_o_original_com_no_minimo_duas_casas` |
 | D-008 (`detalhes`) | T-014 (`d804ddc`), T-015 (`c4828fb`) | `Rn010LimiteDiarioTest`, `Rn011HospedagemTest` | `rn010_detalhes_em_aprovado_parcial_e_esgotado`, `rn011_detalhes_trazem_teto_e_diarias_no_pago_inteiro_e_no_parcial` |
 | Infraestrutura e política v3 | T-001 (`7d91230`), T-002 (`27913be`) | `InfraTest` · 2, `PoliticaTest` · 3 | `infra_ajuda_lista_o_subcomando_calcular_e_termina_com_zero`, `politica_v3_limites_conforme_a_spec` |
 | README (DP-D) | T-020 (`744d138`) | verificação manual, sem teste automático | `mvn package` e `java -jar target/reembolso.jar calcular ...` rodados literalmente em um clone limpo (253 testes, total 815.43) |
 
-### Regras da spec 2.0 ainda sem cobertura (fase 5)
+### Cobertura da spec 2.0 (fase 5)
 
-Preenchida no fechamento da T-033. Por ora, o plano de rastreabilidade:
+Preenchida no fechamento da T-033. Os nomes de teste foram conferidos contra o código em
+2026-12-10 (nº de testes por classe, no `mvn test` do fechamento).
 
-| Regra da spec 2.0 | Tasks | Evidência esperada |
-|---|---|---|
-| RN-014 / AMB-016 a AMB-022 | T-022, T-023, T-024, T-025, T-026 | tabelas 9.2 e 9.3 e testes `rn014_*` |
-| RN-015 / AMB-023 a AMB-027, AMB-029 | T-027, T-028, T-029 | tabela 9.3 (e-002 a e-006) e testes `rn015_*` |
-| Seção 4 (saída 2.0), AMB-027 | T-030 | `saida_*` e o exemplo da spec 2.0 |
-| Seção 9 (9.1 a 9.4) | T-032 | totais 815,43, 351,43, 1.948,26 e 373,76 |
-| AMB-028 (fila manual fora de escopo) | nenhuma | declarada fora de escopo (D-011) |
+| Regra da spec 2.0 | Tasks (commit) | Classe de teste · nº de testes | Exemplos de testes reais |
+|---|---|---|---|
+| RN-014 / AMB-016 a AMB-022 (política lida de arquivo, tabela por centro de custo) | T-022 (`3975bff`), T-023 (`87ca8ac`), T-024 (`6da3628`), T-025 (`55901f3`), T-026 (`161dd0e`) | `Rn014PoliticaArquivoTest` · 18, `Rn014TabelaTest` · 8, `Rn005PoliticaTest` · 11, `Rn007Rn009PoliticaTest` · 8, `Rn010Rn011PoliticaTest` · 15 | `rn014_le_politica_v4_do_envelope`, `rn014_cc_desconhecido_usa_padrao`, `rn005_limite_zero_e_categoria_nao_reembolsavel`, `rn007_valor_vem_da_politica`, `rn010_cc_comercial_representacao_300_por_dia` |
+| RN-015 / AMB-023 a AMB-027, AMB-029 (moeda e câmbio) | T-027 (`f0d3159`; correção `b0a40c5`), T-028 (`ca21d0a`), T-029 (`c95626d`; correção `d696b75`) | `Rn015MoedaTest` · 11, `Rn015CambioTest` · 23, `Rn015ConversaoTest` · 25 | `rn015_moeda_minuscula_e_espacos_viram_maiusculas`, `rn015_sabado_usa_a_cotacao_anterior_de_sexta`, `rn015_a_conversao_e_feita_antes_do_arredondamento`, `rn015_sem_taxa_e_recusado_com_taxa_de_cambio_ausente` |
+| Seção 4 (saída 2.0), AMB-027 | T-030 (`9e9553a`) | `SaidaV4Test` · 16 | `saida_traz_politica_aplicada_na_raiz`, `saida_politica_aplicada_origem_padrao_e_centro_custo_nulo` |
+| Seção 4 (comando com `--politica` e `--cambio`), DT-014 | T-031 (`9f09860`) | `CliCalcularTest` · 13, `CliPoliticaCambioTest` · 21 | `cli_politica_e_obrigatoria`, `cli_cambio_e_opcional`, `cli_politica_invalida_sai_com_codigo_1_e_nao_cria_arquivo`, `cli_le_politica_e_cambio_em_utf8` |
+| Seção 9 (9.1 a 9.4) | T-032 (`54a20a5`) | `Secao9RegressaoTest` · 5 | `exemplo_oficial_sem_centro_custo_total_815_43`, `exemplo_oficial_cc_eng_plataforma_total_351_43`, `envelope_cc_comercial_resultado_por_item_total_1948_26`, `envelope_cc_desconhecido_resultado_por_item_total_373_76`, `envelope_sem_cambio_so_brl_e_calculada` |
+| README (DP-D, spec 2.0) | T-033 | verificação manual, sem teste automático | os comandos do README rodados literalmente num diretório limpo (ver a verificação abaixo) |
+| AMB-028 (fila manual fora de escopo) | nenhuma | declarada fora de escopo (D-011) | — |
 
 ### Verificação do fechamento
 
@@ -346,3 +349,13 @@ Feita em 2026-12-07, com Java 21 (Corretto 21.0.12.1) e Maven 3.9.11:
 - **Exemplo oficial:** os 14 itens batem com a tabela da seção 9 da spec (status, valor aprovado e código de motivo), o total é 815,43, e o motor reproduz o exemplo da seção 4 (total 107,20) com os `detalhes` da spec 1.4.
 - **Comando `calcular`:** o jar real grava o resultado do exemplo oficial (total 815.43) e produz o mesmo arquivo com a codificação padrão forçada para Cp1252.
 - **Limite da evidência:** os testes são do próprio projeto. O conjunto oculto do instrutor não foi executado.
+
+### Verificação do fechamento da fase 5 (T-033)
+
+Feita em 2026-12-10, com Java 21 (Corretto 21.0.12.1) e Maven 3.9.11, num clone limpo do repositório (`git clone` em diretório novo):
+
+- **`mvn package`:** 416 testes, 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS`.
+- **Comandos do README, rodados literalmente com o jar gerado:** os três comandos de "Exemplos prontos" saíram com código 0 e gravaram os totais 351.43 (exemplo oficial sob `CC-ENG-PLATAFORMA`), 1948.26 (envelope `CC-COMERCIAL`) e 373.76 (`CC-SUPORTE-N2`, política padrão), os das tabelas 9.2, 9.3 e 9.4. `--help` lista `--politica` e `--cambio`.
+- **Tabelas 9.1 a 9.4:** conferidas item a item por `Secao9RegressaoTest` (5 testes).
+- **Toda regra RN-014 e RN-015 tem teste**, com as classes e os hashes da tabela acima.
+- **Limite da evidência:** os testes são do próprio projeto. O conjunto oculto do instrutor não foi executado. A classe `Politica` (constantes da v3) segue no código só como apoio de testes e construtores legados; a CLI não a usa.
